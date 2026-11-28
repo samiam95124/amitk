@@ -75,19 +75,31 @@ port $p+2$ & file port       & stream connection, opened per transfer \\
 
 The default command port is 4901.
 
-The server divides its work between two threads. The main thread runs the
-command loop: wait for a message, execute it against the display library,
-reply if the call returns values. A second thread runs the event pump: call
-\texttt{event()} forever and send each event out on the event channel. The
-two directions are asynchronous, which is exactly why they are separate
-threads; neither ever waits on the other.
+The server divides its work between two threads, and the display belongs
+to one of them. The main thread owns the wire: it waits for a message on
+the command channel, and sends the reply if the call returns values. A
+second thread, the event pump, owns the display: it is the only thread that
+calls into the display library, whether to take an event with
+\texttt{event()} and send it out on the event channel, or to make a call
+the client asked for. The main thread does not execute a command itself; it
+posts the call to the pump, wakes it out of \texttt{event()}, and waits
+until the pump has made it. The two directions are still asynchronous on
+the wire, and the pump never waits on the main thread, so events go out
+whether or not a command is arriving; but each command waits its turn at
+the display. One thread in the library is what keeps a window from being
+made, sized or freed under another thread that is drawing it.
 
-The client runs one thread beside the program: a receiver, which takes
-event messages from the event channel as they arrive and appends them to
-the client's event queue. Calls stay on the program's thread: they go out
-on the command channel as they are made, in order, and a query sends its
-request and waits for the reply before anything else is issued.
-\texttt{event()} takes from the queue, waiting if it is empty.
+The client runs up to three threads beside the program. A receiver takes
+event messages from the event channel as they arrive and appends them to the
+client's event queue. A flusher sends a command left alone in the batch
+after a couple of milliseconds, so that it does not sit waiting for a
+boundary that is not coming. And, on every system but Windows, where a
+signal handler does the work, a third thread waits for the console interrupt
+and puts a terminate event in the queue, so that the program winds down its
+normal way. Calls stay on the program's thread: they go out on the command
+channel as they are made, in order, and a query sends its request and waits
+for the reply before anything else is issued. \texttt{event()} takes from
+the queue, waiting if it is empty.
 
 \section{Transport}
 
@@ -179,11 +191,12 @@ routine for every event.
 \section{Session}
 
 The first message on the command channel is the hello: the client sends its
-protocol version and the server replies with its own. A server that does
-not speak the client's version replies with its version and closes; the
-client raises the failure to the program. The first message on the event
-channel is the event-channel hello from the client, which is how the
-server learns where events go; it carries the version again and has no
+protocol version and the name of the program, and the server replies with
+its own version. The server titles the program's window with the name. A
+server that does not speak the client's version replies with its version and
+closes; the client raises the failure to the program. The first message on
+the event channel is the event-channel hello from the client, which is how
+the server learns where events go; it carries the version again and has no
 reply.
 
 The client announces the end of the session with a bye on the command
@@ -193,15 +206,25 @@ channel, carrying the error text; the client raises it to the program.
 
 \section{Calls, queries and ordering}
 
-Calls divide in two. A command carries no result: it is sent and the
-client proceeds. A query returns values: the client sends the request and
-waits on the command channel for the reply before issuing anything else.
+Calls divide in two. A command carries no result: it is sent and the client
+proceeds. A query returns values: the client sends the request and waits on
+the command channel for the reply before issuing anything else.
+
+Not every query goes to the wire. The client keeps the stable metrics of
+each window, the bounds, the character size and baseline, the font point
+size, the dots per meter and the font count, and after the first round trip
+answers them itself. The API defines when the answers can change: the bounds
+are dropped on a resize event or a size call, the character metrics, and the
+bounds in characters with them, on any call that touches the font or its
+attributes, and the dots per meter and the font count never change.
 
 There is therefore at most one request outstanding at any time. Replies
 cannot interleave with each other or with commands, and the server may
-process every message in arrival order with no reassembly. The
-\texttt{seq} serial in the header is echoed by the reply purely as a
-consistency check; a mismatch is a protocol failure.
+process every message in arrival order with no reassembly. The \texttt{seq}
+serial in the header is echoed by the reply purely as a consistency check. A
+reply whose serial is older than the request's is a stale duplicate of an
+earlier reply, and is discarded; one whose serial is newer is a protocol
+failure.
 
 The ordinary output of a program, the characters written to a window file,
 travels as the write stream message: a block of bytes exactly as they
@@ -247,13 +270,13 @@ movement or resize arriving at the queue replaces an unconsumed one it
 supersedes at the tail instead of stacking behind it. Neither side changes
 the protocol on the wire.
 
-Three operations act on the client's own event stream and put nothing on
-the wire: \texttt{eventover()} and \texttt{eventsover()}, which hook event
-delivery, hook the client's delivery; and \texttt{sendevent()}, which
-injects an event, injects into the client's queue. The input device
-queries, the number of mice, buttons, joysticks and function keys, are
-synchronous queries like any others; the devices themselves are the
-server's, and their activity arrives as events.
+Three operations act on the client's own event stream and put nothing on the
+wire: \texttt{eventover()} and \texttt{eventsover()}, which hook the
+client's event delivery, and \texttt{sendevent()}, which injects an event
+into the client's queue. The input device queries, the number of mice,
+buttons, joysticks and function keys, are synchronous queries like any
+others; the devices themselves are the server's, and their activity arrives
+as events.
 
 \section{File transfer}
 
@@ -313,15 +336,18 @@ reads, block the caller until the far device delivers, exactly as the
 native calls do; a program that did not want to wait natively will not
 want to wait remotely either.
 
-The files of \texttt{loadsynth()} and \texttt{loadwave()} live where
-the program lives, and travel by the file transfer mechanism, which is
-why those calls are queries: the transfer request must arrive inside the
-reply window, with the client listening. The name in a transfer request
-now travels already under the extension rule of the call that asked,
-\texttt{.bmp} for pictures, \texttt{.wav} for waves, \texttt{.mid}
-for stored sequences, and the client serves exactly the name asked. Wave
-sample streams, in either direction, chunk to the channel bound like the
-write stream.
+The files of \texttt{loadsynth()} and \texttt{loadwave()} live where the
+program lives, and travel by the file transfer mechanism, which is why those
+calls are queries: the transfer request must arrive inside the reply window,
+with the client listening. The name in a transfer request now travels
+already under the extension rule of the call that asked, \texttt{.bmp} for
+pictures, \texttt{.wav} for waves, \texttt{.mid} for stored sequences, and
+the client serves exactly the name asked. Wave sample streams, in either
+direction, chunk to the channel bound, but not as the write stream does:
+every chunk is a query. A chunk written, cut on a frame boundary, is
+acknowledged by the server before the next is sent, which paces the stream
+to the consumer and keeps it whole; a read is answered with as many frames
+as the bound allows, and the client asks again until the count is satisfied.
 
 \section{Future work}
 

@@ -6,14 +6,16 @@
 *                                                                              *
 *                            2026/08/14 S. A. Franco                           *
 *                                                                              *
-* The server side of remote display mode: the display, and the user, are      *
-* here. The server links with the standard graphics package and runs          *
-* standalone. The main thread runs the command loop: wait for a message of    *
-* the remote display protocol (graph_remote.h, and the paper                  *
-* doc/remote.pdf), execute it against the display library, and reply if the   *
-* call returns values. A second thread runs the event pump: call event()      *
-* forever and send each event out on the event channel the moment it is      *
-* ready; events are pushed, never polled.                                     *
+* The server side of remote display mode: the display, and the user, are here. *
+* The server links with the standard graphics package and runs standalone. The *
+* main thread owns the wire: it waits for a message of the remote display      *
+* protocol (graph_remote.h, and the paper doc/remote.pdf), and sends the reply *
+* if the call returns values. A second thread, the event pump, owns the        *
+* display: it is the only thread that calls into the display library. It calls *
+* event() and sends each event out on the event channel the moment it is       *
+* ready; events are pushed, never polled. It also makes the calls the client   *
+* asks for: the main thread posts each to the pump and waits for it (see       *
+* ondisplay()).                                                                *
 *                                                                              *
 * The command port comes from GRAPH_PORT, GR_DEFPORT if unset; the event      *
 * channel is the next port, and the file port the one after. The server      *
@@ -91,11 +93,11 @@ static ami_long       rlen;
 static ami_long        evsend;     /* services lock: one sender at a time */
 static int             evsendheld; /* the send holds it; a fault must free it */
 
-/* The display library is multithreadable and carries its own locks: the
-   pump's event() runs concurrently with command execution, and any
-   deadlock between them is the library's bug, to be fixed there. The
-   pump winds down at session end by a wake event injected from the main
-   thread. */
+/* The display belongs to the pump thread: a command is executed there,
+   posted from the main thread by ondisplay() (see below), so the pump's
+   event() and a command are never in the display library together. The
+   wake event, injected from the main thread, is what returns the pump
+   from event() when there is something for it to do. */
 static int byeseen;   /* the client said bye; wind down */
 static int abandoned; /* the client was told to end and never answered */
 #define GONEWAIT 5    /* seconds a client told to end has to answer */
