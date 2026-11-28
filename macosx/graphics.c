@@ -1203,6 +1203,17 @@ static CGBlendMode mode2blend(drawmode m)
     }
 }
 
+/* The stroke width in the units the CTM draws in. ami_linewidth is in window
+ * pixels, as the other backends draw it, and the CTM scales the stroke with
+ * the coordinates, so a view scale below one would thin the line to a
+ * hairline: undo the scale here. */
+static CGFloat stroke_width(scnptr sc)
+{
+    CGFloat w = sc->lwidth > 0 ? sc->lwidth : 1;
+    CGFloat s = sqrt((CGFloat)sc->scalex * (CGFloat)sc->scaley);
+    return s > 0 ? w / s : w;
+}
+
 /* Get the CGContext for a window and configure it for the current screen.
  * Returns NULL if the foreground mode is invisible (caller should skip). */
 static CGContextRef get_ctx(winptr win)
@@ -1211,12 +1222,13 @@ static CGContextRef get_ctx(winptr win)
     if (sc->fmod == mdinvis) return NULL; /* invisible — skip drawing */
     CGContextRef ctx = pa_cocoa_get_context(win->han);
     if (!ctx) return NULL;
-    CGContextSetLineWidth(ctx, sc->lwidth);
+    CGFloat lw = stroke_width(sc);
+    CGContextSetLineWidth(ctx, lw);
     /* the line style, in the lengths the other backends draw: dashes
        stretch with the stroke, dots stay near round */
     if (sc->lstyle == ami_lssolid) CGContextSetLineDash(ctx, 0, NULL, 0);
     else {
-        CGFloat w = sc->lwidth > 0 ? sc->lwidth : 1;
+        CGFloat w = lw;
         CGFloat pat[2];
         if (sc->lstyle == ami_lsdash) {
             pat[0] = w*4 < 16 ? 16 : w*4; /* on */
@@ -2356,7 +2368,7 @@ static void linewidth_ivf(FILE* f, ami_long w)
     scnptr sc  = curscn(win);
     sc->lwidth = (CGFloat)(w > 0 ? w : 1);
     CGContextRef ctx = pa_cocoa_get_context(win->han);
-    if (ctx) CGContextSetLineWidth(ctx, sc->lwidth);
+    if (ctx) CGContextSetLineWidth(ctx, stroke_width(sc));
 }
 
 static void rect_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long y2)
