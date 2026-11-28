@@ -166,9 +166,10 @@ typedef enum {
 
     /* --------------------------------------------------------- session */
 
-    /** first on the command channel: i64 version -> i64 version. The
-       server refuses a version it does not speak by replying its own and
-       closing. */
+    /** first on the command channel: i64 version, str program name ->
+       i64 version. The server titles the program's window with the name.
+       The server refuses a version it does not speak by replying its own
+       and closing. */
     GR_MHELLO      = 1,
     /** first on the event channel, from the client, so the server learns
        where events go: i64 version. No reply. */
