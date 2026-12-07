@@ -201,6 +201,9 @@ static void error(const char* es)
     write(2, "*** graph_server: ", 18);
     write(2, es, strlen(es));
     write(2, "\n", 1);
+    /* under diagnosis, die where it happened: the crash dump reports the
+       stack of this thread, and the core holds the rest */
+    if (getenv("AMI_ERRABORT")) abort();
     exit(1);
 
 }
@@ -286,6 +289,9 @@ static void sesserr(const char* es)
            session to drop back to, and a jump through an unset recycle
            point is a crash. The fault is fatal. */
         write(2, " -- fatal\n", 10);
+        /* under diagnosis, die where it happened: the crash dump
+           reports the stack of this thread, and the core holds the rest */
+        if (getenv("AMI_ERRABORT")) abort();
         exit(1);
 
     }
