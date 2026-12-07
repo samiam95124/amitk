@@ -5770,7 +5770,9 @@ static void ilistboxsizg(
 
     }
     *w = maxp+ami_chrsizy(win0); /* set width */
-    *h = lc*LSTROW(win0)+LSTMARGIN(win0); /* the rows, and the margin above them */
+    /* the rows, and a margin above and below them: with none below, the
+       last row is painted to the foot of the box, over the outline there */
+    *h = lc*LSTROW(win0)+2*LSTMARGIN(win0);
 
 }
 
