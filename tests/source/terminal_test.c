@@ -1882,7 +1882,7 @@ int main(int argc, char *argv[])
     if (eventflag1) printf("Fanout event passes\n");
     else printf("*** Fanout event fails! ***\n");
     eventflag2 = FALSE;
-    ami_eventsover(event_vector_2, &oeh1);
+    ami_eventsover(event_vector_2, &oeh2);
     printf("Waiting for frame event, hit return to continue\n");
     if (autorun) { autopause(); er.etype = ami_etenter; }
     else do { ami_event(stdin, &er); }
@@ -1890,6 +1890,12 @@ int main(int argc, char *argv[])
     if (er.etype == ami_etframe) printf("*** Event bled through! ***\n");
     if (eventflag2) printf("Master event passes\n");
     else printf("*** Master event fails! ***\n");
+    /* The master vector goes back to who had it. The test's handler does
+       not chain, and left in place it cuts off whoever was there before:
+       built on the graphics library that is the widget package, which
+       checks at exit that the vector it gives back is its own, and ended
+       every run of this test with "Event vector mismatch". */
+    ami_eventsover(oeh2, &oeh1);
 
     ami_frametimer(stdout, FALSE);
     waitnext();
