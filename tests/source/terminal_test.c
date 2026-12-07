@@ -175,6 +175,7 @@ static int framenum = 0; /* the frame number */
 static int tstlo = 0;    /* first frame in the selected range */
 static int tsthi = 0;    /* last frame, 0 for no limit */
 static int autorun = FALSE; /* walk every screen with no input */
+static int fixed = FALSE;   /* figures of the run are not printed */
 static ami_pevthan oeh1;
 static ami_pevthan oeh2;
 static char line[250];
@@ -412,6 +413,17 @@ static void bcolorp(
 
 }
 
+/* Print a figure that is of the run: a time measured, a speed. In a fixed
+   run it prints as a star. The listing of a terminal run has such figures
+   masked when it is compared; a run judged on pictures has nothing to mask
+   them with, and asks for them not to be printed. */
+static void prtfig(const char* fmt, double v)
+{
+
+    if (fixed) putchar('*'); else printf(fmt, v);
+
+}
+
 static void timetest(void)
 {
 
@@ -429,7 +441,8 @@ static void timetest(void)
 
         t = ami_clock();
         ami_timer(stdout, 1, 1, 0);
-        do { putchar('*'); ami_event(stdin, &er); if (er.etype == ami_etenter) { ami_killtimer(stdout, 1); return; } /* a return ends the test */ } while (er.etype != ami_ettim);
+        /* a star an event: their count is of the run too */
+        do { if (!fixed) putchar('*'); ami_event(stdin, &er); if (er.etype == ami_etenter) { ami_killtimer(stdout, 1); return; } /* a return ends the test */ } while (er.etype != ami_ettim);
         et = ami_elapsed(t);
         total += ami_elapsed(t);
         if (et > max) max = et;
@@ -438,15 +451,20 @@ static void timetest(void)
     }
     printf("\n");
     printf("\n");
-    printf("Average time was: %lld00 Microseconds\n", AMI_LONG_CAST(total / 100));
-    printf("Minimum time was: %lld00 Microseconds\n", AMI_LONG_CAST(min));
-    printf("Maximum time was: %lld00 Microseconds\n", AMI_LONG_CAST(max));
-    printf("This timer supports frame rates up to %lld", AMI_LONG_CAST(10000 / (total / 100)));
+    printf("Average time was: "); prtfig("%.0f00", total / 100);
+    printf(" Microseconds\n");
+    printf("Minimum time was: "); prtfig("%.0f00", min);
+    printf(" Microseconds\n");
+    printf("Maximum time was: "); prtfig("%.0f00", max);
+    printf(" Microseconds\n");
+    printf("This timer supports frame rates up to ");
+    prtfig("%.0f", 10000 / (total / 100));
     printf(" frames per second\n");
     t = ami_clock();
     ami_timer(stdout, 1, 10000, 0);
     do { ami_event(stdin, &er); if (er.etype == ami_etenter) { ami_killtimer(stdout, 1); return; } /* a return ends the test */ } while (er.etype != ami_ettim);
-    printf("1 second time, was: %lld00 Microseconds\n", AMI_LONG_CAST(ami_elapsed(t)));
+    printf("1 second time, was: "); prtfig("%.0f00", ami_elapsed(t));
+    printf(" Microseconds\n");
     printf("\n");
     printf("30 seconds of 1 second ticks:\n");
     printf("\n");
@@ -480,7 +498,7 @@ static void frametest(void)
     for (i = 1; i <= 10; i++) {
 
         t = ami_clock();
-        do { putchar('.'); ami_event(stdin, &er); } while (er.etype != ami_etframe);
+        do { if (!fixed) putchar('.'); ami_event(stdin, &er); } while (er.etype != ami_etframe);
         et = ami_elapsed(t);
         total += ami_elapsed(t);
         if (et > max) max = et;
@@ -490,9 +508,12 @@ static void frametest(void)
     ami_frametimer(stdout, FALSE);
     printf("\n");
     printf("\n");
-    printf("Average time was: %lld00 Microseconds\n", AMI_LONG_CAST(total / 10));
-    printf("Minimum time was: %lld00 Microseconds\n", AMI_LONG_CAST(min));
-    printf("Maximum time was: %lld00 Microseconds\n", AMI_LONG_CAST(max));
+    printf("Average time was: "); prtfig("%.0f00", total / 10);
+    printf(" Microseconds\n");
+    printf("Minimum time was: "); prtfig("%.0f00", min);
+    printf(" Microseconds\n");
+    printf("Maximum time was: "); prtfig("%.0f00", max);
+    printf(" Microseconds\n");
 
 }
 
@@ -685,7 +706,9 @@ int main(int argc, char *argv[])
 
     /* "terminal_test auto" walks every screen with no input, for the
        regression; it ends when the screens do. A following name is the
-       file the screens are captured to. "terminal_test [first [last]]"
+       file the screens are captured to. "fixed" has the figures that are
+       of the run, the times and the speeds, print as stars, for a run
+       judged on pictures. "terminal_test [first [last]]"
        runs the numbered frames alone: the patterns before the first pass
        without a stop, and the run ends after the last. With no last it
        runs from the first frame to the end of the test. */
@@ -696,6 +719,10 @@ int main(int argc, char *argv[])
             autorun = TRUE;
             ami_autohold(FALSE);
             auto_event_name(EVENTFILE);
+
+        } else if (!strcmp(argv[i], "fixed")) {
+
+            fixed = TRUE;
 
         } else if (!strcmp(argv[i], "events")) {
 
@@ -1926,8 +1953,9 @@ int main(int argc, char *argv[])
     benchtab[bncharw].iter = cnt;
     benchtab[bncharw].time = clk;
     printf("\f");
-    printf("Character write speed %f seconds, per character %f\n",
-           (float)clk*0.0001, (float)clk/cnt*0.0001);
+    printf("Character write speed "); prtfig("%f", (float)clk*0.0001);
+    printf(" seconds, per character "); prtfig("%f", (float)clk/cnt*0.0001);
+    printf("\n");
     waitnext();
 
     /* ************************** Scrolling speed test ************************* */
@@ -1974,8 +2002,9 @@ int main(int argc, char *argv[])
     benchtab[bnscroll].iter = cnt;
     benchtab[bnscroll].time = clk;
     printf("\f");
-    printf("Scrolling speed: %f seconds, per scroll %f\n",
-           (float)clk*0.0001, (float)clk/cnt*0.0001);
+    printf("Scrolling speed: "); prtfig("%f", (float)clk*0.0001);
+    printf(" seconds, per scroll "); prtfig("%f", (float)clk/cnt*0.0001);
+    printf("\n");
     waitnext();
 
     /* ************************** Buffer flip speed test ************************* */
@@ -2007,8 +2036,9 @@ int main(int argc, char *argv[])
     ami_select(stdout, 2, 2);   /* restore buffer select */
     curupd = 2; curdsp = 2;
     printf("\f");
-    printf("Buffer switch speed: %f average seconds per switch %f\n",
-           (float)clk*0.0001, (float)clk/cnt*0.0001);
+    printf("Buffer switch speed: "); prtfig("%f", (float)clk*0.0001);
+    printf(" average seconds per switch "); prtfig("%f", (float)clk/cnt*0.0001);
+    printf("\n");
     waitnext();
 
 terminate: /* terminate */
