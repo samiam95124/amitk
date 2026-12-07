@@ -72,6 +72,7 @@
 
 #ifdef __MACH__ /* Mac OS X */
 #include <mach-o/dyld.h>
+#include <xlocale.h> /* nl_langinfo_l: glibc has it in langinfo.h */
 #endif
 
 #include <sys/socket.h>
