@@ -51,6 +51,14 @@
 # standard is of no machine in particular. It is skipped where there is no
 # xterm or Xvfb; on Windows it runs in a console of its own, sized alike, whose
 # screen buffer the capture reads (windows/terminal_capture.c).
+# terminal_testg is the same test built on the graphics library, a graphical
+# window drawing the characters, and is judged on pictures as the graphics
+# tests are: its screens are captured to tests/results/terminal_testg.img
+# and compared whole against a standard of the desktop and backend. It takes
+# terminal_test's event file. A picture has nothing to mask the timing
+# figures with, so the test is run "fixed", which has it print them as
+# stars. The cursor is drawn hollow in a window without the keyboard focus,
+# so the window wants to keep the focus while it runs.
 # terminal_testc is the same test run through windowc over
 # terminal, which presents the terminal API transparently when the program
 # opens no windows of its own, so it is judged against terminal_test's
@@ -215,7 +223,8 @@ outof()
 
     case "$1" in
     pdftest) echo "tests/results/$1.pdf" ;;
-    graphics_test|window_test|widget_test|graphics_testr|window_testr|widget_testr)
+    graphics_test|window_test|widget_test|graphics_testr|window_testr|widget_testr|\
+    terminal_testg)
              echo "tests/results/$1.img" ;;
     *)       echo "tests/results/$1.lst" ;;
     esac
@@ -235,7 +244,7 @@ if [ -z "$tests" ]; then
 
     tests="stdio_test services_test network_test txttest pdftest \
            terminal_test terminal_testc window_testc widget_testc \
-           graphics_test window_test widget_test \
+           graphics_test window_test widget_test terminal_testg \
            terminal_testc_ssh window_testc_ssh widget_testc_ssh \
            graphics_testr window_testr widget_testr"
 
@@ -647,6 +656,16 @@ AUTO_EVENT_FILE='$AUTO_EVENT_FILE' $run\""
             > "tests/results/$1.out" 2>&1
         ;;
 
+    terminal_testg)
+        # the terminal test in a graphical window, its screens captured as
+        # the graphics tests' are; "fixed" has the figures of the run, the
+        # times and speeds, printed as stars, since a picture cannot be
+        # masked
+        rm -f "$(outof "$1")"
+        timeout 900 "$(binof "$1")" auto fixed "$(outof "$1")" < /dev/null \
+            > "tests/results/$1.out" 2>&1
+        ;;
+
     *)
         timeout 300 "$(binof "$1")" < /dev/null > "tests/results/$1.lst" 2>&1
         ;;
@@ -755,7 +774,8 @@ for t in $tests; do
     fi
     case "$t" in
 
-    graphics_test|window_test|widget_test)    pict=1; remote=0; whole=0 ;;
+    graphics_test|window_test|widget_test|terminal_testg)
+                                              pict=1; remote=0; whole=0 ;;
     graphics_testr|window_testr|widget_testr) pict=1; remote=1; whole=0 ;;
     pdftest)                                      pict=0; remote=0; whole=1 ;;
     *)                                            pict=0; remote=0; whole=0 ;;
@@ -826,7 +846,7 @@ for t in $tests; do
     # platform's
     # An ssh test takes its base test's, run on this machine as it is.
     case "$(baseof "$t")" in
-    terminal_testc) evtof="terminal_test" ;;
+    terminal_testc|terminal_testg) evtof="terminal_test" ;;
     graphics_testr|window_testr|widget_testr) evtof="${t%r}" ;;
     *) evtof="$(baseof "$t")" ;;
     esac
