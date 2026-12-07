@@ -52,9 +52,10 @@
 * a beat: auto_event_step() says one when the line has run its course, which   *
 * is when a test captures a step. Keys are given as keycodes, so a character   *
 * is a key of the US layout, letters, digits and the unshifted punctuation.    *
-* Where there is no rig (the remote client, the terminal, the framebuffer,     *
-* Windows) the events go to the program directly, as the widget and menu       *
-* events always do.                                                            *
+* The remote client has no rig of its own: the seat is the server's, and the   *
+* lines go to it over the wire and are put in there. Where there is no rig     *
+* (the terminal, the framebuffer, Windows) the events go to the program        *
+* directly, as the widget and menu events always do.                           *
 * While the seat is in use the rig holds it, and the display ignores the       *
 * desk's own pointer and keyboard: keyboardoff and mouseoff are moot.          *
 *                                                                              *
@@ -192,8 +193,9 @@ static int        skipping;     /* the events of a frame passed by are
 static int        skipped;      /* events skipped that way */
 
 #ifdef AUTO_EVENT_SEAT
-/* The seat rig lives in the Wayland display layer: its presence in the
-   link says there is one. The remote client and the framebuffer have none */
+/* The seat rig lives in the display layer, and its presence in the link
+   says there is one: the Wayland layer's, the X module's, or the remote
+   client's, whose seat is the server's. The framebuffer has none */
 extern void pd_evtpost(void) __attribute__((weak));
 extern int  x11_seat __attribute__((weak)); /* the X module's rig, through XTest */
 extern void grx_seatline(const char* ln) __attribute__((weak)); /* the remote
