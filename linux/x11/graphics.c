@@ -11071,6 +11071,14 @@ static void frrect_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long 
     XWUNLOCK();
     if (x2-x1 >= y2-y1) { /* x >= y */
 
+        /* Limit the rounding ellipse to the rectangle first: the
+           component sizes below are figured from it, and a radius larger
+           than the rectangle sized them for a shape the corner arcs then
+           did not draw, leaving a rectangular lump standing out of the
+           side (see the scrollbar thumb of a fat scroll bar). */
+        if (xs > x2-x1+1) xs = x2-x1+1;
+        if (ys > y2-y1+1) ys = y2-y1+1;
+
         /* find the widths and heights of components, and find minimums */
         wm = x2-x1+1; /* set width of middle */
         if (wm < 1) wm = 1;
@@ -11083,8 +11091,6 @@ static void frrect_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long 
         htb = ys/2; /* set height of top and bottom */
         if (y2-y1+1-hm < htb) htb = y2-y1+1-hm;
         if (htb < 0) htb = 0;
-        if (xs > x2-x1+1) xs = x2-x1+1; /* limit rounding elipse */
-        if (ys > y2-y1+1) ys = y2-y1+1;
         if (win->bufmod) { /* buffer is active */
 
             XWLOCK();
@@ -11139,6 +11145,14 @@ static void frrect_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long 
 
     } else { /* y > x */
 
+        /* Limit the rounding ellipse to the rectangle first: the
+           component sizes below are figured from it, and a radius larger
+           than the rectangle sized them for a shape the corner arcs then
+           did not draw, leaving a rectangular lump standing out of the
+           side (see the scrollbar thumb of a fat scroll bar). */
+        if (xs > x2-x1+1) xs = x2-x1+1;
+        if (ys > y2-y1+1) ys = y2-y1+1;
+
         /* find the widths and heights of components, and find minimums */
         wm = x2-x1+1-xs; /* set width of middle */
         if (xs%2) wm++; /* distribute fraction to middle */
@@ -11151,8 +11165,6 @@ static void frrect_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long 
         hlr = y2-y1+1-ys; /* set height of top and bottom */
         if (ys%2) hlr++; /* distribute fraction to left and right height */
         if (hlr < 0) hlr = 0;
-        if (xs > x2-x1+1) xs = x2-x1+1; /* limit rounding elipse */
-        if (ys > y2-y1+1) ys = y2-y1+1;
         if (win->bufmod) { /* buffer is active */
 
             XWLOCK();
@@ -15238,6 +15250,9 @@ static void rigkey(int code, int both)
 
 }
 
+static int righas;       /* the rig has placed the pointer */
+static int rigpx, rigpy; /* where it was left, on the root */
+
 /* Aim the rig at a window by its file. The count of top level windows
    made is not the same from one program to the next: the widget package
    makes one of its own that is never shown, so that the remote server's
@@ -15251,6 +15266,11 @@ void x11_seataim(FILE* f)
     winptr win = txt2win(f);
     int    i;
 
+    /* a new window is a new run: where the pointer was left by the run
+       before it is not this one's to answer for. The server outlives its
+       sessions, and the note of one test was held against the next, which
+       found the pointer moved in the time between them and was refused. */
+    righas = FALSE;
     for (i = 0; i < rigtopct; i++)
         if (rigtops[i] == win->xmwhan) rigtarget = i;
 
@@ -15264,8 +15284,6 @@ void x11_seataim(FILE* f)
    moved it, and that is said, where a run can be refused for it. The place
    noted is the one the server reports, not the one asked for, since the
    server keeps the pointer on the screen. */
-static int righas;       /* the rig has placed the pointer */
-static int rigpx, rigpy; /* where it was left, on the root */
 
 static int rigwhere(int* x, int* y)
 
@@ -15297,11 +15315,87 @@ static void rigptrchk(void)
 
 }
 
+/* Move the pointer to a place on the root. On an X server this is the
+   place as given. Under XWayland on a scaled desktop it is not: the X
+   clients see the desktop in device pixels, and the compositor, which
+   XWayland hands the motion to, takes the place in its own logical pixels,
+   so that a point sent as it stands lands the scale too far out, off the
+   window, and the test draws nothing. The scale is the one the desktop
+   gives X clients in Xft.dpi, over the 96 the core geometry is made for.
+   It is not taken on trust: the first move is sent scaled, the pointer is
+   looked for where it was meant to go, and the scale is kept only if it is
+   found there. At a scale that is not whole not every pixel can be
+   reached, and the pointer may rest one short of the place asked for. */
+#define RIGPTRWAIT 500 /* how long a move is waited on to be seen, in ms */
+
+static double rigscl = 1.0; /* device pixels to the pixels a move is sent in */
+static int    rigcal;       /* the scale has been found */
+static int    riglx, rigly; /* where the last move was sent, on the root */
+
+/* see the pointer arrive at a place, within the pixel a scale may lose */
+static int riglands(int rx, int ry)
+
+{
+
+    int x, y, t;
+
+    for (t = 0; t < RIGPTRWAIT; t += 5) {
+
+        XSync(padisplay, False);
+        if (rigwhere(&x, &y) && abs(x-rx) <= 1 && abs(y-ry) <= 1) return (TRUE);
+        usleep(5000);
+
+    }
+
+    return (FALSE);
+
+}
+
+static void rigsend(int rx, int ry)
+
+{
+
+    XTestFakeMotionEvent(padisplay, pascreen, (int)(rx/rigscl+0.5),
+                         (int)(ry/rigscl+0.5), CurrentTime);
+
+}
+
+static void rigmove(int rx, int ry)
+
+{
+
+    int    op, ev, er;
+    double f;
+
+    riglx = rx;
+    rigly = ry;
+    if (!rigcal) { /* the first move: find the scale */
+
+        rigcal = TRUE;
+        f = xftdpm()/(96*1000/25.4);
+        if (f > 1.01 && XQueryExtension(padisplay, "XWAYLAND", &op, &ev, &er)) {
+
+            rigscl = f;
+            rigsend(rx, ry);
+            if (riglands(rx, ry)) return; /* found where it was sent */
+            rigscl = 1.0; /* not this desktop's way: as given, then */
+
+        }
+
+    }
+    rigsend(rx, ry);
+
+}
+
 static void rigptrnote(void)
 
 {
 
     XSync(padisplay, False);
+    /* a move that went by way of the compositor is not there yet when the
+       server has answered: it is waited for, or the place noted is the one
+       before it, and the next line finds the pointer moved */
+    if (rigscl != 1.0) riglands(riglx, rigly);
     righas = rigwhere(&rigpx, &rigpy);
 
 }
@@ -15324,25 +15418,25 @@ static void rigline(char* ln)
     else if (sscanf(ln, "move %d %d", &x, &y) == 2) {
 
         rigroot(x, y, &rx, &ry);
-        XTestFakeMotionEvent(padisplay, pascreen, rx, ry, CurrentTime);
+        rigmove(rx, ry);
 
     } else if (sscanf(ln, "btn %d %d %d", &a, &x, &y) == 3) {
 
         rigroot(x, y, &rx, &ry);
-        XTestFakeMotionEvent(padisplay, pascreen, rx, ry, CurrentTime);
+        rigmove(rx, ry);
         XTestFakeButtonEvent(padisplay, a, True, CurrentTime);
         XTestFakeButtonEvent(padisplay, a, False, CurrentTime);
 
     } else if (sscanf(ln, "btndown %d %d %d", &a, &x, &y) == 3) {
 
         rigroot(x, y, &rx, &ry);
-        XTestFakeMotionEvent(padisplay, pascreen, rx, ry, CurrentTime);
+        rigmove(rx, ry);
         XTestFakeButtonEvent(padisplay, a, True, CurrentTime);
 
     } else if (sscanf(ln, "btnup %d %d %d", &a, &x, &y) == 3) {
 
         rigroot(x, y, &rx, &ry);
-        XTestFakeMotionEvent(padisplay, pascreen, rx, ry, CurrentTime);
+        rigmove(rx, ry);
         XTestFakeButtonEvent(padisplay, a, False, CurrentTime);
 
     } else if (sscanf(ln, "target %d", &a) == 1) rigtarget = a;

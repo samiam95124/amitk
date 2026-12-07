@@ -1,0 +1,77 @@
+# Events for the automatic run of graphics_test on Plasma under X11: see
+# doc/auto_events.md, and tests/event/graphics_test.evt, whose events these are.
+# The mouse's points are this system's: the window is 880 by 600 here, and
+# the box of the common file, drawn for one of 1360 by 900, runs off it.
+
+# The real keyboard, mouse and joystick are set aside for the run
+keyboardoff
+mouseoff
+joystickoff
+
+# Graphical scrolling test: the arrows scroll the grid, ten steps each way
+sync 146
+up
+up
+up
+up
+up
+up
+up
+up
+up
+up
+down
+down
+down
+down
+down
+down
+down
+down
+down
+down
+left
+left
+left
+left
+left
+left
+left
+left
+left
+left
+right
+right
+right
+right
+right
+right
+right
+right
+right
+right
+enter
+
+# Graphical mouse movement test: the mouse draws a box and a diagonal
+sync 147
+moumovg 1 200 200
+moumovg 1 700 200
+moumovg 1 700 500
+moumovg 1 200 500
+moumovg 1 200 200
+moumovg 1 700 500
+enter
+
+# View drawing scale test: zoom in twice and out once, pan left, right, up
+# and down
+sync 151
+pagu
+pagu
+pagd
+left
+left
+right
+up
+up
+down
+enter
