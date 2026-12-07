@@ -379,7 +379,8 @@ int system_event_addsetim(int sid, ami_long t, ami_long r)
 
         sid = getsys(); /* get a new system event id */
         systab[sid-1]->typ = se_tim; /* set type */
-        systab[sid-1]->fid = timerfd_create(CLOCK_REALTIME, 0);
+        /* not blocking: see the read that clears it in getsevt */
+        systab[sid-1]->fid = timerfd_create(CLOCK_REALTIME, TFD_NONBLOCK);
         if (systab[sid-1]->fid == -1) {
 
             pthread_mutex_unlock(&evtlock); /* release the event lock */
@@ -519,10 +520,21 @@ void system_event_getsevt(sevptr ev)
                 ev->lse = si+1; /* set system logical event no */
                 lastsi = si; /* the next scan starts after this one */
                 FD_CLR(systab[si]->fid, &ifdsets); /* remove from input signals */
-                if (systab[si]->typ == se_tim) /* is a timer */
-                    /* clear the timer by reading it's expiration time */
-                    read(systab[si]->fid, &exp, sizeof(uint64_t));
-                else if (systab[si]->typ == se_sig) /* it's a signal */
+                if (systab[si]->typ == se_tim) { /* is a timer */
+
+                    /* Clear the timer by reading its expiration count. The
+                       flag may be of an expiry that is gone: the set of
+                       ready descriptors is kept from one select and handed
+                       out an entry a call, and a timer set again or stopped
+                       before its turn comes has no count left to read. On a
+                       blocking descriptor that read waited for an expiry
+                       that might never come, with the event lock held, and
+                       the program hung. With nothing to read the flag is
+                       no event, and the scan goes on. */
+                    if (read(systab[si]->fid, &exp, sizeof(uint64_t)) !=
+                        sizeof(uint64_t)) ev->typ = se_none;
+
+                } else if (systab[si]->typ == se_sig) /* it's a signal */
                     /* clear the signal by draining its pipe */
                     while (read(systab[si]->fid, drain, sizeof(drain)) > 0);
 
