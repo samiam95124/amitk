@@ -148,6 +148,9 @@ static void error(
 {
 
     fprintf(stderr, "*** Config: File: %s Line: %d %s\n", fn, lc, es);
+    /* under diagnosis, die where it happened: the crash dump reports the
+       stack of this thread, and the core holds the rest */
+    if (getenv("AMI_ERRABORT")) abort();
     exit(1);
 
 }

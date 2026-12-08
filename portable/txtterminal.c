@@ -147,6 +147,9 @@ static void error(const char* es)
     write(2, "*** txtterminal: ", 17);
     write(2, es, strlen(es));
     write(2, "\n", 1);
+    /* under diagnosis, die where it happened: the crash dump reports the
+       stack of this thread, and the core holds the rest */
+    if (getenv("AMI_ERRABORT")) abort();
     exit(1);
 
 }
