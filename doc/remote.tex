@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-Remote display mode separates a Petit-Ami program from its display: the
+Remote display mode separates an Ami program from its display: the
 program runs on one machine, the client side, and its windows, drawing,
 widgets and input devices live on another, the server side. This paper
 defines the wire protocol between the two, carried on the message channels
@@ -204,6 +204,11 @@ channel; the server drops the connection. A server error that cannot be
 returned as a reply travels to the client as an error message on the event
 channel, carrying the error text; the client raises it to the program.
 
+A client that goes without its bye, killed or cut off by the network, leaves
+its session standing, since nothing on the channels says that it has gone.
+The hello of the next client is what ends it: a hello that arrives in mid-
+session winds the old session down and, already answered, opens the new one.
+
 \section{Calls, queries and ordering}
 
 Calls divide in two. A command carries no result: it is sent and the client
@@ -236,9 +241,13 @@ order, which satisfies the second.
 
 \section{Windows}
 
-Window handles are small integers assigned by the client. Handle 1 is the
-main window, the standard input and output pair, and exists from the
-hello. \texttt{openwin()} carries the parent handle, the new handle, and
+Window handles are small integers assigned by the client. Handle 1 is the program's main window, the standard input and output pair,
+and exists from the hello. On the server it is not the server's own main
+window, which never shows, but a window opened for the session and titled
+with the name the hello carried. It is closed when the session ends, unless
+the program ended by itself with its automatic hold on: then it is held, its
+title marked, until it is closed or the next client arrives.
+\texttt{openwin()} carries the parent handle, the new handle, and
 the logical window id; the server maps each handle to a window file of its
 own. Every subsequent call names its window by handle in the message
 header. Closing a window file on the client side sends the close message,
@@ -319,6 +328,13 @@ reserved. A module's calls may grow within its partition without
 disturbing its neighbors, which is the reason for partitioning rather
 than packing: the graphics catalog and the sound catalog will both grow,
 and neither should renumber the other.
+
+Within the graphics partition, messages 480 to 483 belong to the test rig
+and not to the graphics interface. They let the regression tests run against
+a remote display. The client names the file the pictures go to, labels and
+asks for a picture of the session's window, which the server answers when
+the picture is written, and passes lines of simulated input, which the
+server plays on its display. No call of a program sends them.
 
 \section{Sound}
 
