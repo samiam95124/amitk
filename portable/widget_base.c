@@ -66,6 +66,9 @@ extern void ovr_close_nocancel(pclose_t nfp, pclose_t* ofp);
 
 static wbpkgptr    pkglst;          /* registered packages, first in first */
 static int         wb_hooked;       /* the vectors are hooked */
+/* windows a package keeps for itself that are not widgets, by window id:
+   their events go no further than the base */
+static char        privwin[MAXFIL*2+1];
 
 /* The tables and records are shared between the thread that makes and
    kills widgets and the thread that delivers their events; the lock
@@ -649,6 +652,12 @@ static void wb_event(
        event dispatched into that gap runs a handler on half-set state.
        The completing redraw repaints whatever was missed. */
     if (fpk && !wg->live) { wb_unlock(); return; }
+    /* A package's private window is not the program's: it shares the
+       program's input file, so its resizes and redraws would be read there
+       as the program's own, in the measure of a font the program never
+       set. They end here. */
+    if (!fpk && ev->winid > -MAXFIL && ev->winid <= MAXFIL &&
+        privwin[ev->winid+MAXFIL]) { wb_unlock(); return; }
     if (fpk && ev->etype == ami_ettab) { /* tab: on to the next widget */
 
         np = tabnext(wg);
@@ -679,6 +688,32 @@ static void wb_event(
 
     }
     wb_event_old(ev); /* no package's: down the chain */
+
+}
+
+/** ****************************************************************************
+
+Declare a private window
+
+A package declares a window of its own that is not a widget, by its window
+id. The usual case is the hidden window a package opens at startup to find
+the size of text in the font its widgets use. Such a window is opened on the
+program's input file, and without this its events are delivered to the
+program. Events for a private window are discarded in the event intercept.
+
+*******************************************************************************/
+
+void wb_private(
+    /** Package */   wbpkg*   pk,
+    /** Window id */ ami_long wid
+)
+
+{
+
+    if (wid <= -MAXFIL || wid > MAXFIL) error(pk, "Invalid window id");
+    wb_lock();
+    privwin[wid+MAXFIL] = 1;
+    wb_unlock();
 
 }
 
