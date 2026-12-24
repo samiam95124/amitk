@@ -8962,6 +8962,8 @@ static void init_widgets()
 
 {
 
+    ami_long win0id; /* window id of window 0 */
+
     if (!desksel()) return; /* not our desktop */
 
     /* Register with the widget base: the tracking tables, the event
@@ -8971,8 +8973,12 @@ static void init_widgets()
     wb_init(&pkg, sizeof(wigrec), widget_event, wiginit, wigkill, wigfree,
             error);
 
-    /* open "window 0" dummy window */
-    ami_openwin(&stdin, &win0, NULL, ami_getwinid()); /* open window */
+    /* open "window 0" dummy window. It is ours alone, and is declared so
+       to the base before it exists, so that none of its events, the
+       resize and redraws of its opening among them, reach the program */
+    win0id = ami_getwinid();
+    wb_private(&pkg, win0id);
+    ami_openwin(&stdin, &win0, NULL, win0id); /* open window */
     ami_buffer(win0, FALSE); /* turn off buffering */
     ami_auto(win0, FALSE); /* turn off auto (for font change) */
     setwigfont(win0); /* set sign font */

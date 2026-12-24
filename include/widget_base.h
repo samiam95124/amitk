@@ -154,6 +154,10 @@ void wb_init(wbpkg* pk, ami_long recsiz, wb_dispatch_t dispatch,
 /* unregister the package, taking down any widgets it still holds; the
    last package out restores the hooks */
 void wb_deinit(wbpkg* pk);
+/* Declare a window of the package's own, by its window id, that is not a
+   widget: a hidden window it keeps to measure text in, for one. The
+   events of such a window stop at the base and never reach the program. */
+void wb_private(wbpkg* pk, ami_long wid);
 /* get a fresh widget record, head initialized, package fields via the
    wiginit callback; for predefining an entry to pass into wb_widget */
 void* wb_getwig(wbpkg* pk);
