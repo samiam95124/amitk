@@ -2015,6 +2015,7 @@ static void cursor_ivf(FILE* f, ami_long x, ami_long y)
     sc->cury   = y;
     sc->curxg  = (x-1) * win->charspace + 1;
     sc->curyg  = (y-1) * win->linespace + 1;
+    update_cursor(win); /* the caret follows: it is drawn where the cursor is */
 }
 
 static ami_long maxx_ivf(FILE* f)
@@ -2398,6 +2399,7 @@ static void cursorg_ivf(FILE* f, ami_long x, ami_long y)
     sc->curyg  = y;
     sc->curx   = (x - 1) / win->charspace + 1;
     sc->cury   = (y - 1) / win->linespace + 1;
+    update_cursor(win); /* the caret follows */
 }
 
 static void line_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long y2)
