@@ -1138,11 +1138,23 @@ static void pa_graphics_init(void)
        only after every initializer has completed. */
 }
 
+/* the program's event handlers, defined with the event API below */
+static ami_pevthan evthan[ami_etdsize+1];
+static ami_pevthan evtshan;
+static void defaultevent(ami_evtrec* ev);
+
 __attribute__((destructor))
 static void pa_graphics_deinit(void)
 {
     winptr win;
     ami_evtrec er;
+    ami_evtcod e;
+
+    /* The program's event handlers come off first: main has returned, so
+       a handler that longjmps into it, as a terminate handler does, would
+       land in a frame exit has since reused. As the x11 backend does. */
+    evtshan = defaultevent;
+    for (e = ami_etchar; e <= ami_etdsize; e++) evthan[e] = defaultevent;
 
     /* check if stdout is attached to a window */
     win = NULL;
