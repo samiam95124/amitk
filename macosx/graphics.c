@@ -3131,11 +3131,13 @@ static void scrollg_ivf(FILE* f, ami_long x, ami_long y)
     uint32_t fb = (uint32_t)(sc->bc.b * 255 + 0.5);
     uint32_t fillpx = (0xFFu << 24) | (fr << 16) | (fg << 8) | fb;
 
-    /* shift rows vertically */
+    /* shift rows vertically. A positive y moves the contents up, as a
+       newline at the bottom does. Data row 0 is the bottom of the screen
+       (see scroll_up), so up is toward higher addresses. */
     if (y > 0) {
-        memmove(data, data + ppy * rowbytes, (ph - ppy) * rowbytes);
-    } else if (y < 0) {
         memmove(data + ppy * rowbytes, data, (ph - ppy) * rowbytes);
+    } else if (y < 0) {
+        memmove(data, data + ppy * rowbytes, (ph - ppy) * rowbytes);
     }
 
     /* shift columns horizontally */
@@ -3153,14 +3155,14 @@ static void scrollg_ivf(FILE* f, ami_long x, ami_long y)
     /* fill vacated strips with background color using raw pixels */
     /* vertical vacated strip */
     if (y > 0) {
-        /* bottom strip: rows ph-ppy .. ph-1 */
-        for (size_t row = ph - ppy; row < ph; row++) {
+        /* the strip at the bottom: data rows 0 .. ppy-1 */
+        for (size_t row = 0; row < (size_t)ppy; row++) {
             uint32_t* rp = (uint32_t*)(data + row * rowbytes);
             for (size_t col = 0; col < pw; col++) rp[col] = fillpx;
         }
     } else if (y < 0) {
-        /* top strip: rows 0 .. ppy-1 */
-        for (size_t row = 0; row < (size_t)ppy; row++) {
+        /* the strip at the top: data rows ph-ppy .. ph-1 */
+        for (size_t row = ph - ppy; row < ph; row++) {
             uint32_t* rp = (uint32_t*)(data + row * rowbytes);
             for (size_t col = 0; col < pw; col++) rp[col] = fillpx;
         }
