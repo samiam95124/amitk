@@ -126,6 +126,7 @@ typedef struct winrec {
     ami_long    maxx,  maxy;   /* text size in chars */
     ami_long    charspace;     /* pixels per char column */
     ami_long    linespace;     /* pixels per char row */
+    ami_long    mpx, mpy;      /* the cell the mouse was last in */
     ami_long    dpmx, dpmy;    /* dots per meter x/y */
 
     /* screens */
@@ -1710,12 +1711,39 @@ static void translate_event(const pa_rawevent* raw, ami_evtrec* er)
         }
         break;
 
-    case PA_EVT_MOUSE_MOVE:
-        er->etype  = ami_etmoumovg;
-        er->mmoung = 1;
-        er->moupxg = raw->mouse.x;
-        er->moupyg = raw->mouse.y;
+    case PA_EVT_MOUSE_MOVE: {
+        /* The move is announced as the other backends announce it: etmoumov
+           when the pointer crosses into another cell, with the pixels sent
+           on behind it as etmoumovg, and etmoumovg alone for a move within
+           the cell. */
+        winptr mw = wid2win(er->winid);
+        ami_long cs = mw && mw->charspace > 0? mw->charspace: 1;
+        ami_long ls = mw && mw->linespace > 0? mw->linespace: 1;
+        ami_long cx = (raw->mouse.x-1)/cs+1;
+        ami_long cy = (raw->mouse.y-1)/ls+1;
+        if (mw && (cx != mw->mpx || cy != mw->mpy)) {
+            ami_evtrec* g = malloc(sizeof(*g));
+            if (!g) error(enomem);
+            memset(g, 0, sizeof(*g));
+            g->etype  = ami_etmoumovg;
+            g->mmoung = 1;
+            g->moupxg = raw->mouse.x;
+            g->moupyg = raw->mouse.y;
+            pa_cocoa_send_user_event(raw->win, g);
+            er->etype = ami_etmoumov;
+            er->mmoun = 1;
+            er->moupx = cx;
+            er->moupy = cy;
+            mw->mpx = cx;
+            mw->mpy = cy;
+        } else {
+            er->etype  = ami_etmoumovg;
+            er->mmoung = 1;
+            er->moupxg = raw->mouse.x;
+            er->moupyg = raw->mouse.y;
+        }
         break;
+    }
 
     case PA_EVT_MOUSE_DOWN:
         er->etype  = ami_etmouba;
