@@ -150,6 +150,7 @@ static int evt_empty(void) {
     pthread_mutex_t bufLock;     /* the screen buffers, between a resize
                                     and a present on another thread */
     int           retired;       /* the window is closed: no snapshot */
+    NSTrackingArea* tracking;    /* the pointer entering and leaving the view */
 }
 - (void)createBitmapWidth:(int)w height:(int)h;
 - (void)destroyBitmap;
@@ -190,6 +191,31 @@ static void pa_redraw_chrome(NSView* v);
 
 - (BOOL)isFlipped { return YES; } /* make (0,0) top-left */
 - (BOOL)acceptsFirstResponder { return YES; }
+
+/* The pointer entering and leaving the view are the hover events, as
+   EnterNotify and LeaveNotify are on x11: a tracking area reports them,
+   whether or not the window is key, over the view as it shows */
+- (void)updateTrackingAreas
+{
+    [super updateTrackingAreas];
+    if (tracking) { [self removeTrackingArea:tracking]; tracking = nil; }
+    tracking = [[NSTrackingArea alloc] initWithRect:NSZeroRect
+        options:NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways |
+                NSTrackingInVisibleRect
+        owner:self userInfo:nil];
+    [self addTrackingArea:tracking];
+}
+
+- (void)pushCrossEvent:(pa_evttype)type
+{
+    pa_rawevent e = {0};
+    e.type = type;
+    e.win  = owner;
+    evt_push(&e);
+}
+
+- (void)mouseEntered:(NSEvent*)e { [self pushCrossEvent:PA_EVT_ENTER]; }
+- (void)mouseExited:(NSEvent*)e  { [self pushCrossEvent:PA_EVT_LEAVE]; }
 
 /* Child PA windows are views inside the parent's content view, so their
    focus is first-responder status, not NSWindow key status. Top-level

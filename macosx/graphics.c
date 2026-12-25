@@ -1803,6 +1803,16 @@ static void translate_event(const pa_rawevent* raw, ami_evtrec* er)
         }
         break;
 
+    /* the pointer in and out of the window, as x11 has it from EnterNotify
+       and LeaveNotify */
+    case PA_EVT_ENTER:
+        er->etype = ami_ethover;
+        break;
+
+    case PA_EVT_LEAVE:
+        er->etype = ami_etnohover;
+        break;
+
     case PA_EVT_TIMER:
         if (raw->timer.id == FRMTIM) {
             er->etype = ami_etframe;
