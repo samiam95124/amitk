@@ -150,6 +150,7 @@ static int evt_empty(void) {
     pthread_mutex_t bufLock;     /* the screen buffers, between a resize
                                     and a present on another thread */
     int           retired;       /* the window is closed: no snapshot */
+    NSTrackingArea* tracking;    /* the pointer entering and leaving the view */
 }
 - (void)createBitmapWidth:(int)w height:(int)h;
 - (void)destroyBitmap;
@@ -190,6 +191,31 @@ static void pa_redraw_chrome(NSView* v);
 
 - (BOOL)isFlipped { return YES; } /* make (0,0) top-left */
 - (BOOL)acceptsFirstResponder { return YES; }
+
+/* The pointer entering and leaving the view are the hover events, as
+   EnterNotify and LeaveNotify are on x11: a tracking area reports them,
+   whether or not the window is key, over the view as it shows */
+- (void)updateTrackingAreas
+{
+    [super updateTrackingAreas];
+    if (tracking) { [self removeTrackingArea:tracking]; tracking = nil; }
+    tracking = [[NSTrackingArea alloc] initWithRect:NSZeroRect
+        options:NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways |
+                NSTrackingInVisibleRect
+        owner:self userInfo:nil];
+    [self addTrackingArea:tracking];
+}
+
+- (void)pushCrossEvent:(pa_evttype)type
+{
+    pa_rawevent e = {0};
+    e.type = type;
+    e.win  = owner;
+    evt_push(&e);
+}
+
+- (void)mouseEntered:(NSEvent*)e { [self pushCrossEvent:PA_EVT_ENTER]; }
+- (void)mouseExited:(NSEvent*)e  { [self pushCrossEvent:PA_EVT_LEAVE]; }
 
 /* Child PA windows are views inside the parent's content view, so their
    focus is first-responder status, not NSWindow key status. Top-level
@@ -1946,15 +1972,33 @@ static void present_pending(void)
     for (i = 0; i < n; i++) if (vs[i]->presentPending) present_now(vs[i]);
 }
 
+static int presentArmed; /* a deferred present is on the main queue */
+
 static void present_coalesced(PAView* v)
 {
-    int i;
-    if (nowsec() - v->lastPresent >= PRESENT_INTERVAL) { present_now(v); return; }
+    int i, arm;
+    double wait = PRESENT_INTERVAL - (nowsec() - v->lastPresent);
+    if (wait <= 0) { present_now(v); return; }
     v->presentPending = 1;
     pthread_mutex_lock(&evt_mutex);
     for (i = 0; i < npendview; i++) if (pendview[i] == v) break;
     if (i == npendview && npendview < 32) pendview[npendview++] = v;
+    /* The tail of a burst is shown a frame on whether or not a thread goes
+       to wait for an event: a program whose drawing thread waits on a lock
+       between its figures, with another thread taking the events, showed
+       the last of each figure only when the event thread next waited, by
+       which time the figure was being cleared. */
+    arm = !presentArmed;
+    presentArmed = 1;
     pthread_mutex_unlock(&evt_mutex);
+    if (arm)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            pthread_mutex_lock(&evt_mutex);
+            presentArmed = 0;
+            pthread_mutex_unlock(&evt_mutex);
+            present_pending();
+        });
 }
 
 void pa_cocoa_flush(pa_winhan win)

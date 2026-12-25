@@ -126,6 +126,7 @@ typedef struct winrec {
     ami_long    maxx,  maxy;   /* text size in chars */
     ami_long    charspace;     /* pixels per char column */
     ami_long    linespace;     /* pixels per char row */
+    ami_long    mpx, mpy;      /* the cell the mouse was last in */
     ami_long    dpmx, dpmy;    /* dots per meter x/y */
 
     /* screens */
@@ -1137,11 +1138,23 @@ static void pa_graphics_init(void)
        only after every initializer has completed. */
 }
 
+/* the program's event handlers, defined with the event API below */
+static ami_pevthan evthan[ami_etdsize+1];
+static ami_pevthan evtshan;
+static void defaultevent(ami_evtrec* ev);
+
 __attribute__((destructor))
 static void pa_graphics_deinit(void)
 {
     winptr win;
     ami_evtrec er;
+    ami_evtcod e;
+
+    /* The program's event handlers come off first: main has returned, so
+       a handler that longjmps into it, as a terminate handler does, would
+       land in a frame exit has since reused. As the x11 backend does. */
+    evtshan = defaultevent;
+    for (e = ami_etchar; e <= ami_etdsize; e++) evthan[e] = defaultevent;
 
     /* check if stdout is attached to a window */
     win = NULL;
@@ -1384,6 +1397,46 @@ static int draw_char_at(winptr win, char c)
 }
 
 /* Place one character into a window, handling control characters. */
+/* A step of the cursor. With auto mode on, a step off the left or right
+   edge wraps to the line before or after, and a step off the top or bottom
+   scrolls the screen, as the x11 backend does. With auto off the cursor
+   goes on past the edge, into space that is not drawn. */
+static void cur_up(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->cury > 1 || !sc->autof) { sc->cury--; sc->curyg -= win->linespace; }
+    else ami_scrollg(win->outfile, 0, -win->linespace);
+}
+
+static void cur_down(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->cury < win->maxy || !sc->autof) { sc->cury++; sc->curyg += win->linespace; }
+    else ami_scrollg(win->outfile, 0, win->linespace);
+}
+
+static void cur_left(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->curx > 1 || !sc->autof) { sc->curx--; sc->curxg -= win->charspace; }
+    else { /* to the end of the line before */
+        cur_up(win);
+        sc->curx  = win->maxx;
+        sc->curxg = (win->maxx-1)*win->charspace+1;
+    }
+}
+
+static void cur_right(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->curx < win->maxx || !sc->autof) { sc->curx++; sc->curxg += win->charspace; }
+    else { /* to the start of the line after */
+        cur_down(win);
+        sc->curx  = 1;
+        sc->curxg = 1;
+    }
+}
+
 static void plcchr(winptr win, char c)
 {
     scnptr sc = curscn(win);
@@ -1402,10 +1455,7 @@ static void plcchr(winptr win, char c)
         sc->curx  = 1;
         sc->curxg = 1;
     } else if (c == '\b') {
-        if (sc->curx > 1) {
-            sc->curx--;
-            sc->curxg = (sc->curx - 1) * win->charspace + 1;
-        }
+        cur_left(win); /* back space: a step left, wrapping with auto on */
     } else if (c == '\f') {
         /* form feed: clear screen and home cursor */
         clear_window(win);
@@ -1710,12 +1760,39 @@ static void translate_event(const pa_rawevent* raw, ami_evtrec* er)
         }
         break;
 
-    case PA_EVT_MOUSE_MOVE:
-        er->etype  = ami_etmoumovg;
-        er->mmoung = 1;
-        er->moupxg = raw->mouse.x;
-        er->moupyg = raw->mouse.y;
+    case PA_EVT_MOUSE_MOVE: {
+        /* The move is announced as the other backends announce it: etmoumov
+           when the pointer crosses into another cell, with the pixels sent
+           on behind it as etmoumovg, and etmoumovg alone for a move within
+           the cell. */
+        winptr mw = wid2win(er->winid);
+        ami_long cs = mw && mw->charspace > 0? mw->charspace: 1;
+        ami_long ls = mw && mw->linespace > 0? mw->linespace: 1;
+        ami_long cx = (raw->mouse.x-1)/cs+1;
+        ami_long cy = (raw->mouse.y-1)/ls+1;
+        if (mw && (cx != mw->mpx || cy != mw->mpy)) {
+            ami_evtrec* g = malloc(sizeof(*g));
+            if (!g) error(enomem);
+            memset(g, 0, sizeof(*g));
+            g->etype  = ami_etmoumovg;
+            g->mmoung = 1;
+            g->moupxg = raw->mouse.x;
+            g->moupyg = raw->mouse.y;
+            pa_cocoa_send_user_event(raw->win, g);
+            er->etype = ami_etmoumov;
+            er->mmoun = 1;
+            er->moupx = cx;
+            er->moupy = cy;
+            mw->mpx = cx;
+            mw->mpy = cy;
+        } else {
+            er->etype  = ami_etmoumovg;
+            er->mmoung = 1;
+            er->moupxg = raw->mouse.x;
+            er->moupyg = raw->mouse.y;
+        }
         break;
+    }
 
     case PA_EVT_MOUSE_DOWN:
         er->etype  = ami_etmouba;
@@ -1801,6 +1878,16 @@ static void translate_event(const pa_rawevent* raw, ami_evtrec* er)
                 pa_cocoa_flush(fw->han);
             }
         }
+        break;
+
+    /* the pointer in and out of the window, as x11 has it from EnterNotify
+       and LeaveNotify */
+    case PA_EVT_ENTER:
+        er->etype = ami_ethover;
+        break;
+
+    case PA_EVT_LEAVE:
+        er->etype = ami_etnohover;
         break;
 
     case PA_EVT_TIMER:
@@ -1965,6 +2052,7 @@ static void cursor_ivf(FILE* f, ami_long x, ami_long y)
     sc->cury   = y;
     sc->curxg  = (x-1) * win->charspace + 1;
     sc->curyg  = (y-1) * win->linespace + 1;
+    update_cursor(win); /* the caret follows: it is drawn where the cursor is */
 }
 
 static ami_long maxx_ivf(FILE* f)
@@ -1983,35 +2071,42 @@ static void home_ivf(FILE* f)    { ami_cursor(f, 1, 1); }
 
 static void del_ivf(FILE* f)
 {
-    /* delete character at cursor — stub */
+    /* a destructive backspace: the character before the cursor is blanked
+       and the cursor left on it */
+    winptr win = f2win(f); if (!win) return;
+    cur_left(win);
+    plcchr(win, ' ');
+    cur_left(win);
+    update_cursor(win);
+    pa_cocoa_flush(win->han);
 }
 
 static void up_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->cury > 1) ami_cursor(f, sc->curx, sc->cury - 1);
+    cur_up(win);
+    update_cursor(win);
 }
 
 static void down_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->cury < win->maxy) ami_cursor(f, sc->curx, sc->cury + 1);
+    cur_down(win);
+    update_cursor(win);
 }
 
 static void left_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->curx > 1) ami_cursor(f, sc->curx - 1, sc->cury);
+    cur_left(win);
+    update_cursor(win);
 }
 
 static void right_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->curx < win->maxx) ami_cursor(f, sc->curx + 1, sc->cury);
+    cur_right(win);
+    update_cursor(win);
 }
 
 static void blink_ivf(FILE* f, ami_long e)      { /* stub — CoreText doesn't blink */ }
@@ -2348,6 +2443,7 @@ static void cursorg_ivf(FILE* f, ami_long x, ami_long y)
     sc->curyg  = y;
     sc->curx   = (x - 1) / win->charspace + 1;
     sc->cury   = (y - 1) / win->linespace + 1;
+    update_cursor(win); /* the caret follows */
 }
 
 static void line_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long y2)
@@ -3035,11 +3131,13 @@ static void scrollg_ivf(FILE* f, ami_long x, ami_long y)
     uint32_t fb = (uint32_t)(sc->bc.b * 255 + 0.5);
     uint32_t fillpx = (0xFFu << 24) | (fr << 16) | (fg << 8) | fb;
 
-    /* shift rows vertically */
+    /* shift rows vertically. A positive y moves the contents up, as a
+       newline at the bottom does. Data row 0 is the bottom of the screen
+       (see scroll_up), so up is toward higher addresses. */
     if (y > 0) {
-        memmove(data, data + ppy * rowbytes, (ph - ppy) * rowbytes);
-    } else if (y < 0) {
         memmove(data + ppy * rowbytes, data, (ph - ppy) * rowbytes);
+    } else if (y < 0) {
+        memmove(data, data + ppy * rowbytes, (ph - ppy) * rowbytes);
     }
 
     /* shift columns horizontally */
@@ -3057,14 +3155,14 @@ static void scrollg_ivf(FILE* f, ami_long x, ami_long y)
     /* fill vacated strips with background color using raw pixels */
     /* vertical vacated strip */
     if (y > 0) {
-        /* bottom strip: rows ph-ppy .. ph-1 */
-        for (size_t row = ph - ppy; row < ph; row++) {
+        /* the strip at the bottom: data rows 0 .. ppy-1 */
+        for (size_t row = 0; row < (size_t)ppy; row++) {
             uint32_t* rp = (uint32_t*)(data + row * rowbytes);
             for (size_t col = 0; col < pw; col++) rp[col] = fillpx;
         }
     } else if (y < 0) {
-        /* top strip: rows 0 .. ppy-1 */
-        for (size_t row = 0; row < (size_t)ppy; row++) {
+        /* the strip at the top: data rows ph-ppy .. ph-1 */
+        for (size_t row = ph - ppy; row < ph; row++) {
             uint32_t* rp = (uint32_t*)(data + row * rowbytes);
             for (size_t col = 0; col < pw; col++) rp[col] = fillpx;
         }

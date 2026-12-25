@@ -31,6 +31,8 @@ typedef enum {
     PA_EVT_MOUSE_MOVE,  /* mouse moved */
     PA_EVT_MOUSE_DOWN,  /* mouse button pressed */
     PA_EVT_MOUSE_UP,    /* mouse button released */
+    PA_EVT_ENTER,       /* the pointer came into the window */
+    PA_EVT_LEAVE,       /* the pointer left the window */
     PA_EVT_REDRAW,      /* window needs redraw */
     PA_EVT_TIMER,       /* timer fired */
     PA_EVT_FRAME,       /* frame timer */
