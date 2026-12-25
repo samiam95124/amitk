@@ -1972,15 +1972,33 @@ static void present_pending(void)
     for (i = 0; i < n; i++) if (vs[i]->presentPending) present_now(vs[i]);
 }
 
+static int presentArmed; /* a deferred present is on the main queue */
+
 static void present_coalesced(PAView* v)
 {
-    int i;
-    if (nowsec() - v->lastPresent >= PRESENT_INTERVAL) { present_now(v); return; }
+    int i, arm;
+    double wait = PRESENT_INTERVAL - (nowsec() - v->lastPresent);
+    if (wait <= 0) { present_now(v); return; }
     v->presentPending = 1;
     pthread_mutex_lock(&evt_mutex);
     for (i = 0; i < npendview; i++) if (pendview[i] == v) break;
     if (i == npendview && npendview < 32) pendview[npendview++] = v;
+    /* The tail of a burst is shown a frame on whether or not a thread goes
+       to wait for an event: a program whose drawing thread waits on a lock
+       between its figures, with another thread taking the events, showed
+       the last of each figure only when the event thread next waited, by
+       which time the figure was being cleared. */
+    arm = !presentArmed;
+    presentArmed = 1;
     pthread_mutex_unlock(&evt_mutex);
+    if (arm)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            pthread_mutex_lock(&evt_mutex);
+            presentArmed = 0;
+            pthread_mutex_unlock(&evt_mutex);
+            present_pending();
+        });
 }
 
 void pa_cocoa_flush(pa_winhan win)
