@@ -1397,6 +1397,46 @@ static int draw_char_at(winptr win, char c)
 }
 
 /* Place one character into a window, handling control characters. */
+/* A step of the cursor. With auto mode on, a step off the left or right
+   edge wraps to the line before or after, and a step off the top or bottom
+   scrolls the screen, as the x11 backend does. With auto off the cursor
+   goes on past the edge, into space that is not drawn. */
+static void cur_up(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->cury > 1 || !sc->autof) { sc->cury--; sc->curyg -= win->linespace; }
+    else ami_scrollg(win->outfile, 0, -win->linespace);
+}
+
+static void cur_down(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->cury < win->maxy || !sc->autof) { sc->cury++; sc->curyg += win->linespace; }
+    else ami_scrollg(win->outfile, 0, win->linespace);
+}
+
+static void cur_left(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->curx > 1 || !sc->autof) { sc->curx--; sc->curxg -= win->charspace; }
+    else { /* to the end of the line before */
+        cur_up(win);
+        sc->curx  = win->maxx;
+        sc->curxg = (win->maxx-1)*win->charspace+1;
+    }
+}
+
+static void cur_right(winptr win)
+{
+    scnptr sc = curscn(win);
+    if (sc->curx < win->maxx || !sc->autof) { sc->curx++; sc->curxg += win->charspace; }
+    else { /* to the start of the line after */
+        cur_down(win);
+        sc->curx  = 1;
+        sc->curxg = 1;
+    }
+}
+
 static void plcchr(winptr win, char c)
 {
     scnptr sc = curscn(win);
@@ -1415,10 +1455,7 @@ static void plcchr(winptr win, char c)
         sc->curx  = 1;
         sc->curxg = 1;
     } else if (c == '\b') {
-        if (sc->curx > 1) {
-            sc->curx--;
-            sc->curxg = (sc->curx - 1) * win->charspace + 1;
-        }
+        cur_left(win); /* back space: a step left, wrapping with auto on */
     } else if (c == '\f') {
         /* form feed: clear screen and home cursor */
         clear_window(win);
@@ -2034,35 +2071,42 @@ static void home_ivf(FILE* f)    { ami_cursor(f, 1, 1); }
 
 static void del_ivf(FILE* f)
 {
-    /* delete character at cursor — stub */
+    /* a destructive backspace: the character before the cursor is blanked
+       and the cursor left on it */
+    winptr win = f2win(f); if (!win) return;
+    cur_left(win);
+    plcchr(win, ' ');
+    cur_left(win);
+    update_cursor(win);
+    pa_cocoa_flush(win->han);
 }
 
 static void up_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->cury > 1) ami_cursor(f, sc->curx, sc->cury - 1);
+    cur_up(win);
+    update_cursor(win);
 }
 
 static void down_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->cury < win->maxy) ami_cursor(f, sc->curx, sc->cury + 1);
+    cur_down(win);
+    update_cursor(win);
 }
 
 static void left_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->curx > 1) ami_cursor(f, sc->curx - 1, sc->cury);
+    cur_left(win);
+    update_cursor(win);
 }
 
 static void right_ivf(FILE* f)
 {
     winptr win = f2win(f); if (!win) return;
-    scnptr sc  = curscn(win);
-    if (sc->curx < win->maxx) ami_cursor(f, sc->curx + 1, sc->cury);
+    cur_right(win);
+    update_cursor(win);
 }
 
 static void blink_ivf(FILE* f, ami_long e)      { /* stub — CoreText doesn't blink */ }
