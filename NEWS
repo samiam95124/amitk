@@ -1,71 +1,19 @@
-********************** VERSION 0.1 (BETA) RELEASE OF PETIT-AMI *****************
+*************************** VERSION 1.0 RELEASE OF AMI *************************
 
-This is a beta/prerelease version of Petit-Ami. Its purpose is to provide early
-experience of the product to users, as well as for me to get an idea how much
-interest exists for it.
+This is version 1.0 of Ami, the AMI toolkit, formerly Petit-Ami. It follows the
+0.1 beta of 2021.
 
-There are several major limits to Petit-Ami, and many minor ones. The major 
-limits are listed here, and both major and minor limits appear in the Windows/
-and Linux/ directories under the particular module, with a .not file ending.
+Ami builds and runs on Linux, Windows and Mac OS X. The same program source
+runs in the serial, terminal and graphical models on each of them.
 
-The most important thing is READ THE MANUAL. I try to keep the manual as updated
-as possible, but of course the release notes here, and product .not files many
-have information that is not in the manual.
+The most important thing is READ THE MANUAL. It is doc/ami.pdf, and it is the
+reference for what each module and each system does. The install procedure is
+in INSTALL.
 
-WINDOWS
+Notes on particular modules, where there are any, appear next to the module
+with a .not file ending.
 
-All of the Windows modules save one are functionally complete. The incomplete
-module is network. The incomplete calls are:
-
-pa_addrnetv6()
-pa_opennet() in secure mode (insecure mode works).
-pa_opennetv6()
-pa_openmsg()
-pa_openmsgv6()
-pa_waitmsg()
-pa_maxmsg()
-pa_maxmsgv6()
-pa_wrmsg()
-pa_rdmsg()
-pa_clsmsg()
-pa_waitnet()
-pa_relymsg()
-pa_relymsgv6()
-pa_certmsg()
-pa_certnet()
-pa_certlistnet()
-pa_certlistmsg()
-
-LINUX
-
-The Linux version is tested on Ubuntu 20.04. Running with other version will
-probably necessitate adaption work at this time.
-
-THe Linux graphics.c module has achieved graphics level. To be done are managed
-windows mode and widget mode. This leaves only clock.c that cannot be tested
-in the graph_programs directory.
-
-The network module lacks the following calls:
-
-pa_certlistnet()
-pa_certlistmsg()
-
-The linux terminal.c module does not support transparent mode.
-
-The buffer follow mode discussed in the documentation is still experimental and
-needs further work.
-
-
-C++
-
-The cpp and hpp directories contain an initial implementation of the C++
-wrapper should you wish to play around with it. It is for terminal mode only.
-It works well, and time permitting I plan to extend it. It is undocumented
-except for having the source itself at this time.
-
-Hopefully this will be sufficient to get an idea what the system can do.
- 
 Thanks,
- 
+
 Scott A. Franco
 San Jose, CA
