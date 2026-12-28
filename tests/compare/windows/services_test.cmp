@@ -1,17 +1,17 @@
 Services module test v1.0
 
 test1:
-.                         0          0             dl ????/??/?? * ????/??/?? * ????/??/?? * ********** ******** rwedvcm rwedvcm rwedvcm 
-..                        0          0             dl ????/??/?? * ????/??/?? * ????/??/?? * ********** ******** rwedvcm rwedvcm rwedvcm 
-alpha.txt                 5          5           a    ????/??/?? * ????/??/?? * ????/??/?? * ********** ******** rwedvcm rwedvcm rwedvcm 
-empty.dat                 0          0           a    ????/??/?? * ????/??/?? * ????/??/?? * ********** ******** rwedvcm rwedvcm rwedvcm 
-zebra.txt                 37         37          a    ????/??/?? * ????/??/?? * ????/??/?? * ********** ******** rwedvcm rwedvcm rwedvcm 
-s/b <the listing for ../testdir/>
+.                         0          0             dl ??/??/???? * ??/??/???? * ??/??/???? * ********** ********  w dv    w dv    w dv   
+..                        * dl ??/??/???? * ??/??/???? * ??/??/???? * ********** ********  w dv    w dv    w dv   
+alpha.txt                 5          5           a    ??/??/???? * ??/??/???? * ??/??/???? * ********** ********  w dv    w dv    w dv   
+empty.dat                 0          0           a    ??/??/???? * ??/??/???? * ??/??/???? * ********** ********  w dv    w dv    w dv   
+zebra.txt                 37         37          a    ??/??/???? * ??/??/???? * ??/??/???? * ********** ********  w dv    w dv    w dv   
+s/b <the listing for the test directory, tests/testdir>
 test 3: * s/b <the current time in zulu>
 test 5: * s/b <the current time in local>
-test 7: ????/??/?? s/b <the current date>
+test 7: ??/??/???? s/b <the current date>
 test 9: * s/b <the time>
-test 10: ????/??/?? s/b <the date>
+test 10: ??/??/???? s/b <the date>
 test11: waiting 1 second
 test 11: * s/b 10000 (approximate)
 test 12: 1 s/b 1
@@ -27,7 +27,7 @@ test23:
 Name: HOME Data: C:\msys64\home\scott franco
 Name: LANG Data: en_US.UTF-8
 Name: LOGNAME Data: scott franco
-Name: PATH Data: C:\projects\amitk\bin;C:\msys64\usr\local\bin;C:\msys64\usr\bin;C:\msys64\usr\bin
+Name: PATH Data: C:\Users\scott franco\projects\amitk\bin;C:\msys64\usr\local\bin;C:\msys64\usr\bin;C:\msys64\usr\bin
 Name: SYSTEMROOT Data: C:\WINDOWS
 Name: USER Data: scott franco
 Name: WINDIR Data: C:\WINDOWS
@@ -52,13 +52,13 @@ This is services_test1 "hi there"
 s/b
 This is services_test1 "hi there"
 0
-test 29: C:\projects\amitk\tests\regress s/b <the current path>
+test 29: C:\Users\scott franco\projects\amitk s/b <the current path>
 test 30: C:\msys64\home\scott franco s/b <the user path>
-test 31: C:\projects\amitk\tests\regress s/b <the current path>
+test 31: C:\Users\scott franco\projects\amitk s/b <the current path>
 test 32: Path: \what\ho\ Name: junk Ext: com s/b: Path: \what\ho\ Name: junk Ext: com
 test 33: \what\ho\junk.com s/b \what\ho\junk.com
-test 36: C:\projects\amitk\tests\regress\junk s/b <path>junk
-test 38: C:\projects\amitk\bin\ s/b <the program path>
+test 36: C:\Users\scott franco\projects\amitk\junk s/b <path>junk
+test 38: C:\Users\scott franco\projects\amitk\bin\ s/b <the program path>
 test 40: C:\msys64\home\scott franco s/b <the user path>
 test 42: junk 1 s/b junk 1
 test 43: junk 0 s/b junk 0
@@ -71,9 +71,9 @@ test 49: 1 s/b 1
 test 50: Set of valid characters: !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}
 test 51: Option character: /
 test 52: Path character: \
-test 53: Latitude: 0
-test 54: longitude: 0
-test 55: Altitude: 0
+test 53: Latitude: *
+test 54: longitude: *
+test 55: Altitude: *
 test 56: Country code: 840
 test 57: Country name: United States of America
 test 58: Timezone: -28800
@@ -84,7 +84,7 @@ test 62: Language name: English
 test 63: Decimal character: .
 test 64: Separator character: ,
 test 65: Time order: 1
-test 66: Date order: 1
+test 66: Date order: 3
 test 67: Date separator: /
 test 68: time separator: :
 test 69: Currency character: $

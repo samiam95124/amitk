@@ -532,6 +532,9 @@ static void plotjoy(ami_long line, ami_long joy)
 
         r = -(double)joy;
         x = ami_maxx(stdout)/2-floor(r*(ami_maxx(stdout)/2)/(double)AMI_LONG_MAX+0.5);
+        /* a full deflection left is the whole half width, which lands a
+           column before the first: hold it on the screen */
+        if (x < 1) x = 1;
         ami_cursor(stdout, x, line);
         while (x <= ami_maxx(stdout) / 2) {
 
@@ -1893,6 +1896,14 @@ int main(int argc, char *argv[])
     /* ************************* Event vector test  **************************** */
 
     printf("\f");
+#ifdef _WIN32
+    /* On Windows the cursor is off for this page. The system blinks the
+       cursor there, and the page waits out two automatic pauses before it
+       is captured, long enough for the capture to find the cursor in
+       either phase: the page was a different picture from run to run. The
+       other platforms draw a steady cursor and keep it. */
+    ami_curvis(stdout, FALSE);
+#endif
     prtcen(ami_maxy(stdout), "Event vector test");
     ami_home(stdout);
     /* since there is no facility to remove vectors, these tests have to be done

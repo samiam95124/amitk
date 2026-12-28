@@ -76,10 +76,12 @@ static ami_filptr sortlist(ami_filptr lp)
 
 }
 
-/* The directory test lists the directory named on the command line, as
-   "dir/", or the current directory if none is named. bin/regress names
-   tests/testdir, which holds a few files kept for the purpose and nothing
-   else, so the listing is the same on every run. */
+/* The directory test lists the test directory, tests/testdir, which holds
+   a few files kept for the purpose and nothing else, so the listing is the
+   same on every run. The test changes to it for the listing and back again;
+   it finds it from where its own program is, in the tree's bin, so it wants
+   no parameter and no directory of its own to run in. A directory named on
+   the command line, as "dir/", is listed in its place. */
 
 int main(int argc, char* argv[])
 
@@ -96,11 +98,24 @@ int main(int argc, char* argv[])
     FILE*     fp;
     int       i;
     ami_chrset sc;
+    char      td[MAXSTR+40]; /* the directory to list */
 
     printf("Services module test v1.0\n");
     printf("\n");
     printf("test1:\n");
-    ami_list(argc > 1 ? argv[1] : "*", &lp);
+    if (argc > 1) ami_list(argv[1], &lp);
+    else {
+
+        /* go to the test directory, list it, and come back. The program
+           path ends in the path character. */
+        ami_getcur(s2, MAXSTR);
+        ami_getpgm(s, MAXSTR);
+        sprintf(td, "%s..%ctests%ctestdir", s, ami_pthchr(), ami_pthchr());
+        ami_setcur(td);
+        ami_list("*", &lp);
+        ami_setcur(s2);
+
+    }
     lp = sortlist(lp);
     while (lp) {
 
@@ -123,7 +138,7 @@ int main(int argc, char* argv[])
 
     }
     if (argc > 1) printf("s/b <the listing for %s>\n", argv[1]);
-    else printf("s/b <the listing for the current directory>\n");
+    else printf("s/b <the listing for the test directory, tests/testdir>\n");
     ami_times(s, MAXSTR, ami_time());
     printf("test 3: %s s/b <the current time in zulu>\n", s);
     ami_times(s, MAXSTR, ami_local(ami_time()));

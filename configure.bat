@@ -59,6 +59,15 @@ for %%t in (grep diff sed rm cp mv ls tar make ar) do (
     where /q %%t || (
 
         echo *** No %%t was found
+        rem diff, and the cmp the regression tests compare with, come in a
+        rem package neither the MSYS2 base install nor the MinGW toolchain has
+        if "%%t" == "diff" (
+
+            echo     diff comes in the MSYS2 package diffutils, which may not be
+            echo     installed: try pacman -S diffutils
+            echo     Or the MSYS2 usr\bin directory may not be on the path.
+
+        )
         set missingtools=!missingtools! %%t
 
     )
