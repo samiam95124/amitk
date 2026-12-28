@@ -8755,6 +8755,29 @@ static void winevt(winptr win, ami_evtrec* er, MSG* msg, int ofn, int* keep)
         fend = TRUE; /* set } of program ordered */
         *keep = TRUE; /* set keep event */
 
+    } else if (msg->message == WM_SETFOCUS) {
+
+        er->etype = ami_etfocus; /* set window has the focus */
+        *keep = TRUE; /* set keep event */
+
+    } else if (msg->message == WM_KILLFOCUS) {
+
+        er->etype = ami_etnofocus; /* set window lost the focus */
+        *keep = TRUE; /* set keep event */
+
+    } else if (msg->message == WM_MOUSEHOVER) {
+
+        /* the display thread sends this when the pointer comes onto the
+           window (see the window procedure): it is not Windows' own hover
+           timeout, which is never asked for */
+        er->etype = ami_ethover; /* set window is hovered */
+        *keep = TRUE; /* set keep event */
+
+    } else if (msg->message == WM_MOUSELEAVE) {
+
+        er->etype = ami_etnohover; /* set window is no longer hovered */
+        *keep = TRUE; /* set keep event */
+
     } else if ((msg->message == WM_MOUSEMOVE || msg->message == WM_LBUTTONDOWN ||
                 msg->message == WM_LBUTTONUP || msg->message == WM_MBUTTONDOWN ||
                 msg->message == WM_MBUTTONUP || msg->message == WM_RBUTTONDOWN ||
@@ -10210,26 +10233,51 @@ static void getpgm(void)
     char* s;
     char* s2;
     char  fini[] = "Finished - ";
+    char  mfn[MAX_PATH]; /* module file name */
+    DWORD r;    /* return length */
 
-    cp = GetCommandLine(); /* get command line */
-    s = cp; /* index start of line */
-    if (*s == '"') s++; /* skip quote */
-    /* find last "\" or "/" in quoted section */
-    s2 = NULL; /* flag not found */
-    while (*s && *s != '"' && *s != ' ')
-        { if (*s == '\\' || *s == '/') s2 = s+1; s++; }
-    /* no path found, use whole name */
-    if (!s2) s2 = cp;
-    /* count program name length */
-    l = 0; /* clear length */
-    s = s2; /* index program name */
-    /* count off length to end or extension */
-    while (*s && *s != '.' && *s != ' ') { s++; l++; }
-    pgmnam = imalloc(l+1);
-    s = s2; /* index program name */
-    s2 = pgmnam; /* index 1st character */
-    while (*s && *s != '.' && *s != ' ') *s2++ = *s++; /* place characters */
-    *s2 = 0; /* place terminator */
+    /* The module filename is the true program path, however the command
+       line spelled it, and it is not a line to be parsed: a directory with
+       a blank in its name, as "C:\Users\first last", cut the name short
+       when it was read off the command line, and the window was titled
+       with the piece before the blank. The command line is only fallen
+       back on. */
+    r = GetModuleFileNameA(NULL, mfn, MAX_PATH);
+    if (r > 0 && r < MAX_PATH) {
+
+        /* find last "\" or "/" */
+        s2 = mfn; /* no path found, use whole name */
+        for (s = mfn; *s; s++) if (*s == '\\' || *s == '/') s2 = s+1;
+        /* count off length to end or extension */
+        l = 0; /* clear length */
+        for (s = s2; *s && *s != '.'; s++) l++;
+        pgmnam = imalloc(l+1);
+        memcpy(pgmnam, s2, l); /* place characters */
+        pgmnam[l] = 0; /* place terminator */
+
+    } else {
+
+        cp = GetCommandLine(); /* get command line */
+        s = cp; /* index start of line */
+        if (*s == '"') s++; /* skip quote */
+        /* find last "\" or "/" in quoted section */
+        s2 = NULL; /* flag not found */
+        while (*s && *s != '"' && *s != ' ')
+            { if (*s == '\\' || *s == '/') s2 = s+1; s++; }
+        /* no path found, use whole name */
+        if (!s2) s2 = cp;
+        /* count program name length */
+        l = 0; /* clear length */
+        s = s2; /* index program name */
+        /* count off length to end or extension */
+        while (*s && *s != '.' && *s != ' ') { s++; l++; }
+        pgmnam = imalloc(l+1);
+        s = s2; /* index program name */
+        s2 = pgmnam; /* index 1st character */
+        while (*s && *s != '.' && *s != ' ') *s2++ = *s++; /* place characters */
+        *s2 = 0; /* place terminator */
+
+    }
     /* form the name for termination */
     trmnam = imalloc(strlen(pgmnam)+strlen(fini)+1); /* get the holding string */
     strcpy(trmnam, fini); /* place first part */
@@ -16982,6 +17030,33 @@ static LRESULT CALLBACK wndproc(HWND hwnd, UINT imsg, WPARAM wparam,
 
     } else { /* default handling */
 
+        /* Hover. Windows says when the pointer leaves a window, if asked,
+           but not when it arrives: the first movement over a window not
+           yet hovered is the arrival. The state is kept on the window
+           itself, as a property, so it wants no lock here. The arrival
+           goes to the main thread as WM_MOUSEHOVER, ahead of the movement
+           that showed it. */
+        if (imsg == WM_MOUSEMOVE && !GetPropA(hwnd, "ami_hover")) {
+
+            TRACKMOUSEEVENT tme; /* leave tracking request */
+
+            tme.cbSize = sizeof(tme);
+            tme.dwFlags = TME_LEAVE;
+            tme.hwndTrack = hwnd;
+            tme.dwHoverTime = 0;
+            if (TrackMouseEvent(&tme)) {
+
+                SetPropA(hwnd, "ami_hover", (HANDLE)1);
+                putmsg(hwnd, WM_MOUSEHOVER, 0, 0);
+
+            }
+
+        } else if (imsg == WM_MOUSELEAVE) {
+
+            RemovePropA(hwnd, "ami_hover");
+            putmsg(hwnd, WM_MOUSELEAVE, 0, 0);
+
+        }
         /* Copy messages we are interested in to the main thread. By keeping the
            messages passed down to only the interesting ones, we help prevent
            queue "flooding". This is done with a case, and not a set, because sets
@@ -18035,6 +18110,13 @@ static void ami_deinit_graph(void)
     /* if the program tries to exit when the user has not ordered an exit, it
        is assumed to be a windows "unaware" program. We stop before we exit
        these, so that their content may be viewed */
+    /* A process ended from outside, as by a console control event, runs this
+       on a thread Windows makes for the purpose, after it has ended every
+       other thread: the display thread is gone, and its windows with it.
+       There is then nothing to hold or close, and the close, which is a
+       request posted to the display thread's window, would fail on a
+       window that no longer exists and report an error on the way out. */
+    if (!IsWindow(dispwin)) { fend = TRUE; dblflt = TRUE; }
     if (!fend && fautohold) { /* process automatic exit sequence */
 
         /* See if output is open at all */

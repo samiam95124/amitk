@@ -129,11 +129,15 @@
 #
 # Notes:
 #
-# The test binaries load the Petit-Ami shared libraries relative to the
-# current directory, so everything runs from the repository root, except
-# services_test, which runs in the sandbox tests/regress (which carries a
-# lib symlink for the loader). The directory its listing test lists is
-# tests/testdir, which regress names to it: a few dummy files kept for that
+# Everything runs from the repository root, services_test with the rest,
+# but for the terminal tests, which run in the sandbox tests/terminal. The
+# test binaries are linked statically on every platform, so they run from
+# any directory. (A Linux build made with LINK_TYPE=dynamic loads its
+# shared libraries as lib/..., relative to the current directory, and so
+# runs from the root only: the terminal tests are not for that build.)
+# The directory services_test's listing test lists is
+# tests/testdir, which the test changes to for the listing and back from:
+# a few dummy files kept for that
 # test alone, where nothing else is ever written, so the listing never
 # changes. The files have no line endings, so their sizes are the same on
 # every platform.
@@ -242,10 +246,14 @@ for arg in "$@"; do
 done
 if [ -z "$tests" ]; then
 
+    # the ssh tests want an sshd of their own, which Windows has not, so
+    # they are not among its tests
+    sshtests="terminal_testc_ssh window_testc_ssh widget_testc_ssh"
+    if [ "$plat" = "windows" ]; then sshtests=""; fi
     tests="stdio_test services_test network_test txttest pdftest \
            terminal_test terminal_testc window_testc widget_testc \
            graphics_test window_test widget_test terminal_testg \
-           terminal_testc_ssh window_testc_ssh widget_testc_ssh \
+           $sshtests \
            graphics_testr window_testr widget_testr"
 
 fi
@@ -458,17 +466,16 @@ runtest()
     case "$1" in
 
     services_test)
-        # run in the sandbox; the directory it lists is tests/testdir, named
-        # from there; controlled environment;
+        # run from the root, as the rest are; the directory it lists is
+        # tests/testdir, which it goes to itself; controlled environment;
         # PATH carries the repository bin for the exec tests. Windows names
         # the user in USERNAME.
         user="${USER:-$USERNAME}"
-        (cd tests/regress && \
-         timeout 300 env -i HOME="$HOME" USER="$user" LOGNAME="$user" \
-             PATH="$root/bin:/usr/local/bin:/usr/bin:/bin" \
-             LANG="en_US.UTF-8" \
-             "$root/$(binof "$1")" ../testdir/ < /dev/null) \
-             > "tests/results/$1.lst" 2>&1
+        timeout 300 env -i HOME="$HOME" USER="$user" LOGNAME="$user" \
+            PATH="$root/bin:/usr/local/bin:/usr/bin:/bin" \
+            LANG="en_US.UTF-8" \
+            "$root/$(binof "$1")" < /dev/null \
+            > "tests/results/$1.lst" 2>&1
         ;;
 
     graphics_testr|window_testr|widget_testr)
@@ -516,7 +523,7 @@ runtest()
             # takes a quarter of an hour.
             lim=300
             if [ "$1" = "terminal_testc" ]; then lim=1200; fi
-            timeout $lim "$(cygpath -u "$SYSTEMROOT")/System32/cmd.exe" //c "$(cygpath -w "$root/bin/conrun.bat")" \
+            timeout $lim "$(cygpath -u "$SYSTEMROOT")/System32/cmd.exe" //c 'bin\conrun.bat' \
                 "${geom%x*}" "${geom#*x}" "$(cygpath -w "$root/tests/terminal")" \
                 "$(cygpath -w "$root/$(binof "$1")")" \
                 "$(cygpath -w "$root/tests/results/$1.lst")" \

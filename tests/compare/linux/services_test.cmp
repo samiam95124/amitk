@@ -6,7 +6,7 @@ test1:
 alpha.txt                 5          5                ??/??/???? * ??/??/???? * ??/??/???? * ********** ******** rw  v   rw  v   r   v   
 empty.dat                 0          0                ??/??/???? * ??/??/???? * ??/??/???? * ********** ******** rw  v   rw  v   r   v   
 zebra.txt                 37         37               ??/??/???? * ??/??/???? * ??/??/???? * ********** ******** rw  v   rw  v   r   v   
-s/b <the listing for ../testdir/>
+s/b <the listing for the test directory, tests/testdir>
 test 3: * s/b <the current time in zulu>
 test 5: * s/b <the current time in local>
 test 7: ??/??/???? s/b <the current date>
@@ -50,12 +50,12 @@ This is services_test1 "hi there"
 s/b
 This is services_test1 "hi there"
 0
-test 29: /home/samiam/projects/amitk/tests/regress s/b <the current path>
+test 29: /home/samiam/projects/amitk s/b <the current path>
 test 30: /home/samiam s/b <the user path>
-test 31: /home/samiam/projects/amitk/tests/regress s/b <the current path>
+test 31: /home/samiam/projects/amitk s/b <the current path>
 test 32: Path: /what/ho/ Name: junk Ext: com s/b: Path: /what/ho/ Name: junk Ext: com
 test 33: /what/ho/junk.com s/b /what/ho/junk.com
-test 36: /home/samiam/projects/amitk/tests/regress/junk s/b <path>junk
+test 36: /home/samiam/projects/amitk/junk s/b <path>junk
 test 38: /home/samiam/projects/amitk/bin/ s/b <the program path>
 test 40: /home/samiam s/b <the user path>
 test 46: junk 1 s/b junk 1

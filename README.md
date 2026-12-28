@@ -74,6 +74,13 @@ To fetch and build it (the tree carries submodules, so take them along):
     ./configure
     make
 
+On Windows the build is by MinGW gcc from MSYS2 (`setpath` and `configure`
+there, without the dot and the `./`). The regression tests compare with
+`cmp`, and configure looks for `diff`; both come in the MSYS2 package
+diffutils, which neither the base install nor the MinGW toolchain carries:
+
+    pacman -S diffutils
+
 The full procedure is in [INSTALL](INSTALL).
 
 Please see the following documents to get started in Petit-Ami
