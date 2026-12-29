@@ -1678,11 +1678,11 @@ static void scrollvert_draw(
     /* find net total slider space */
     totsizp = ami_maxyg(wg->head.wf)-ENDSPACE-ENDSPACE;
     /* find size of slider in pixels */
-    sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+    sclsizp = round((double)totsizp*wg->sclsiz/(double)LONG_MAX);
     /* find remaining size after slider */
     remsizp = totsizp-sclsizp;
     /* find position of top of slider in pixels offset */
-    sclposp = round((double)remsizp*wg->sclpos/LONG_MAX);
+    sclposp = round((double)remsizp*wg->sclpos/(double)LONG_MAX);
     /* find bottom of slider in pixels offset */
     botposp = sclposp+sclsizp-1;
     /* set status of mouse inside the bar */
@@ -1754,7 +1754,7 @@ static void scrollvert_event(
         /* find net total slider space */
         totsizp = ami_maxyg(wg->head.wf)-ENDSPACE-ENDSPACE;
         /* find size of slider in pixels */
-        sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+        sclsizp = round((double)totsizp*wg->sclsiz/(double)LONG_MAX);
         /* find remaining size after slider */
         remsizp = totsizp-sclsizp;
         /* find new top for click */
@@ -1823,11 +1823,11 @@ static void scrollhoriz_draw(
     /* find net total slider space */
     totsizp = ami_maxxg(wg->head.wf)-ENDSPACE-ENDSPACE;
     /* find size of slider in pixels */
-    sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+    sclsizp = round((double)totsizp*wg->sclsiz/(double)LONG_MAX);
     /* find remaining size after slider */
     remsizp = totsizp-sclsizp;
     /* find position of top of slider in pixels offset */
-    sclposp = round((double)remsizp*wg->sclpos/LONG_MAX);
+    sclposp = round((double)remsizp*wg->sclpos/(double)LONG_MAX);
     /* find bottom of slider in pixels offset */
     botposp = sclposp+sclsizp-1;
     /* set status of mouse inside the bar */
@@ -1895,7 +1895,7 @@ static void scrollhoriz_event(
         wg->pressed = TRUE; /* set is pressed */
         totsizp = ami_maxxg(wg->head.wf)-ENDSPACE-ENDSPACE; /* find net total slider space */
         /* find size of slider in pixels */
-        sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+        sclsizp = round((double)totsizp*wg->sclsiz/(double)LONG_MAX);
         /* find remaining size after slider */
         remsizp = totsizp-sclsizp;
         /* find new top for click */
@@ -2547,7 +2547,7 @@ static void progbar_draw(
     fcolort(wg->head.wf, th_proginaedg);
     ami_rrect(wg->head.wf, 2, 2, ami_maxxg(wg->head.wf)-1, ami_maxyg(wg->head.wf)-1, 10, 10);
     /* find right side of prog bar */
-    pbpp = round((double)wg->ppos*ami_maxxg(wg->head.wf)/LONG_MAX);
+    pbpp = round((double)wg->ppos*ami_maxxg(wg->head.wf)/(double)LONG_MAX);
     /* now draw active */
     fcolort(wg->head.wf, th_progactcen);
     ami_linewidth(wg->head.wf, 2);
@@ -3173,7 +3173,7 @@ static void slidehoriz_draw(
     sldsizp = ami_chrsizy(wg->head.wf)*1.0; /* find slider size in pixels */
     margin = sldsizp*0.5+ENDSPACE; /* set edge margins */
     trksizp = ami_maxxg(wg->head.wf)-margin*2; /* set track width */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/(double)LONG_MAX);
 
     /* set status of mouse inside the slider */
     insld = wg->mpx >= sldposp-margin && wg->mpx <= sldposp+margin;
@@ -3215,7 +3215,7 @@ static void slidehoriz_draw(
     } else if (!wg->pressed) wg->grab = FALSE;
 
     /* recalculate for any slide movements */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/(double)LONG_MAX);
 
     /* color the background */
     ami_fcolor(wg->head.wf, ami_white);
@@ -3341,7 +3341,7 @@ static void slidevert_draw(
     sldsizp = ami_chrsizy(wg->head.wf)*1.0; /* find slider size in pixels */
     margin = sldsizp*0.5+ENDSPACE; /* set edge margins */
     trksizp = ami_maxyg(wg->head.wf)-margin*2; /* set track width */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/(double)LONG_MAX);
 
     /* set status of mouse inside the slider */
     insld = wg->mpy >= sldposp-margin && wg->mpy <= sldposp+margin;
@@ -3383,7 +3383,7 @@ static void slidevert_draw(
     } else if (!wg->pressed) wg->grab = FALSE;
 
     /* recalculate for any slide movements */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/(double)LONG_MAX);
 
     /* color the background */
     ami_fcolor(wg->head.wf, ami_white);
