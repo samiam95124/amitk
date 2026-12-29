@@ -7951,12 +7951,12 @@ static void iscrollg(winptr win, ami_long x, ami_long y)
         } else { /* move down */
 
             sy = 0; /* from top */
-            sh = sc->maxyg-abs(y); /* height minus lines to move */
-            dy = abs(y); /* move to y lines down */
+            sh = sc->maxyg-labs(y); /* height minus lines to move */
+            dy = labs(y); /* move to y lines down */
             fry.x = 0; /* set fill to y lines at top */
             fry.w = sc->maxxg-1;
             fry.y = 0;
-            fry.h = abs(y);
+            fry.h = labs(y);
 
         }
         /* set x movement */
@@ -7974,11 +7974,11 @@ static void iscrollg(winptr win, ami_long x, ami_long y)
         } else { /* move right */
 
             sx = 0; /* from x left */
-            sw = sc->maxxg-abs(x); /* width - x characters */
-            dx = abs(x); /* move from left side */
+            sw = sc->maxxg-labs(x); /* width - x characters */
+            dx = labs(x); /* move from left side */
             /* set fill x character collums at left */
             frx.x = 0;
-            frx.w = abs(x);
+            frx.w = labs(x);
             frx.y = 0;
             frx.h = sc->maxyg-1;
 
@@ -8560,7 +8560,7 @@ Draws a rectangle rotated by an angle.
 *******************************************************************************/
 
 /* convert PA LONG_MAX ratio angle to RADIAN measure */
-#define RADIAN(a) ((double)2*M_PI/LONG_MAX*a)
+#define RADIAN(a) ((double)2*M_PI/(double)LONG_MAX*a)
 
 static void drwrecta(Drawable d, scnptr sc, ami_long a, int x, int y, int w, int h)
 
@@ -8635,7 +8635,7 @@ This routine handles drawing at any angle.
 *******************************************************************************/
 
 /* Convert PA angle notation to XRot notation, 360 degrees 0 at right */
-#define ROTANGLE(a) (360-(double)a*360/LONG_MAX+90)
+#define ROTANGLE(a) (360-(double)a*360/(double)LONG_MAX+90)
 
 static void drwchr(winptr win, scnptr sc, int cs, int ce, Drawable d, char c)
 

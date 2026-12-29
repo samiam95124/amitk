@@ -1976,7 +1976,7 @@ static double wavgain(ami_long p)
     v = wavvol[p-1];
     pthread_mutex_unlock(&wavvollck);
 
-    return ((double)v/LONG_MAX);
+    return ((double)v/(double)LONG_MAX);
 
 }
 
