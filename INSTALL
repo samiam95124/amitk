@@ -26,11 +26,22 @@ To bring an existing tree up to date later:
 
 Building
 
-The configure script installs the packages Ami builds against, with
-sudo apt-get -y install on Linux: alsa and its development files,
-openssl, fluidsynth, gawk and the rest. It does not ask first, so run it
-on a machine where that is welcome. To install them yourself instead,
-see the "make sure used packages are installed." section in configure.
+The configure script checks for the tools and the development packages
+Ami builds against, and installs the packages that are missing, with the
+system's package manager: sudo apt-get install on Linux, sudo pkg install
+on FreeBSD, Homebrew on Mac OS X and MSYS2's pacman on Windows. It does
+not ask first, so run it on a machine where that is welcome, or use one
+of its options:
+
+    --check   Report what is missing, with the command that installs it,
+              and install nothing.
+    --ask     Ask before each package is installed (not on Windows).
+
+The packages are listed in the script, under "The packages the build
+needs" in configure and "The libraries the build needs" in configure.bat.
+Besides what the build links against, configure installs what the
+regression tests and the manual build use (Xvfb, xterm, an ssh server and
+LibreOffice on Linux); the build stands without those.
 
 Steps to install
 
@@ -55,6 +66,15 @@ make
 On Mac OS X, configure installs openssl@3 and freetype with Homebrew
 (https://brew.sh), which must be installed first. The rest comes from
 the Xcode command line tools (xcode-select --install).
+
+On Windows the build is by MinGW gcc from MSYS2 (https://www.msys2.org),
+run from a command prompt with both the toolchain's bin directory and the
+MSYS2 usr\bin directory on the path. configure installs openssl, libpng
+and zlib with pacman when they are missing. The regression tests run
+under bash and compare with cmp, which comes in the MSYS2 package
+diffutils; neither the base install nor the MinGW toolchain carries it:
+
+    pacman -S diffutils
 
 BSD and similar systems use gmake in place of make.
 
