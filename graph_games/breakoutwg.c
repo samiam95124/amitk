@@ -84,7 +84,7 @@ float     bfy;                        /* ball exact position y; the rectangle
 int       baltim;                     /* ball start timer */
 ami_evtrec er;                         /* event record */
 ami_long  jchr;                       /* joystick units per pixel: the axis
-                                         spans +-LONG_MAX, so ~1e16 */
+                                         spans +-AMI_LONG_MAX, so ~1e16 */
 int       score;                      /* score */
 int       scrsiz;                     /* score size */
 int       bac;                        /* ball accelerator */
@@ -175,13 +175,13 @@ void log2rgb(ami_color c, ami_long* r, ami_long* g, ami_long* b)
     switch (c) { /* color */
 
         case ami_black:   *r = 0;        *g= 0;         *b = 0;        break;
-        case ami_white:   *r = LONG_MAX; *g = LONG_MAX; *b = LONG_MAX; break;
-        case ami_red:     *r = LONG_MAX; *g = 0;        *b = 0;        break;
-        case ami_green:   *r = 0;        *g = LONG_MAX; *b = 0;        break;
-        case ami_blue:    *r = 0;        *g = 0;        *b = LONG_MAX; break;
-        case ami_cyan:    *r = 0;        *g = LONG_MAX; *b = LONG_MAX; break;
-        case ami_yellow:  *r = LONG_MAX; *g = LONG_MAX; *b = 0;        break;
-        case ami_magenta: *r = LONG_MAX; *g = 0;        *b = LONG_MAX; break;
+        case ami_white:   *r = AMI_LONG_MAX; *g = AMI_LONG_MAX; *b = AMI_LONG_MAX; break;
+        case ami_red:     *r = AMI_LONG_MAX; *g = 0;        *b = 0;        break;
+        case ami_green:   *r = 0;        *g = AMI_LONG_MAX; *b = 0;        break;
+        case ami_blue:    *r = 0;        *g = 0;        *b = AMI_LONG_MAX; break;
+        case ami_cyan:    *r = 0;        *g = AMI_LONG_MAX; *b = AMI_LONG_MAX; break;
+        case ami_yellow:  *r = AMI_LONG_MAX; *g = AMI_LONG_MAX; *b = 0;        break;
+        case ami_magenta: *r = AMI_LONG_MAX; *g = 0;        *b = AMI_LONG_MAX; break;
         default: ;
 
     }
@@ -1391,8 +1391,8 @@ void movball(void)
             balrect();
 #ifdef SOUND
             /* start bounce note */
-            ami_noteon(AMI_SYNTH_OUT, 0, 1, WALLNOTE, LONG_MAX);
-            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, WALLNOTE, LONG_MAX);
+            ami_noteon(AMI_SYNTH_OUT, 0, 1, WALLNOTE, AMI_LONG_MAX);
+            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, WALLNOTE, AMI_LONG_MAX);
 #endif
 
         } else if (intsec(&ball, &wallt)) { /* hits top */
@@ -1403,8 +1403,8 @@ void movball(void)
             balrect();
 #ifdef SOUND
             /* start bounce note */
-            ami_noteon(AMI_SYNTH_OUT, 0, 1, WALLNOTE, LONG_MAX);
-            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, WALLNOTE, LONG_MAX);
+            ami_noteon(AMI_SYNTH_OUT, 0, 1, WALLNOTE, AMI_LONG_MAX);
+            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, WALLNOTE, AMI_LONG_MAX);
 #endif
 
         } else if (intsec(&ball, &paddle)) {
@@ -1448,8 +1448,8 @@ void movball(void)
             }
 #ifdef SOUND
             /* start bounce note */
-            ami_noteon(AMI_SYNTH_OUT, 0, 1, WALLNOTE, LONG_MAX);
-            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, WALLNOTE, LONG_MAX);
+            ami_noteon(AMI_SYNTH_OUT, 0, 1, WALLNOTE, AMI_LONG_MAX);
+            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, WALLNOTE, AMI_LONG_MAX);
 #endif
 
         } else { /* check brick hits */
@@ -1463,8 +1463,8 @@ void movball(void)
                 balrect();
 #ifdef SOUND
                 /* start bounce note */
-                ami_noteon(AMI_SYNTH_OUT, 0, 1, BRICKNOTE, LONG_MAX);
-                ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, BRICKNOTE, LONG_MAX);
+                ami_noteon(AMI_SYNTH_OUT, 0, 1, BRICKNOTE, AMI_LONG_MAX);
+                ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+BOUNCETIME, 1, BRICKNOTE, AMI_LONG_MAX);
 #endif
 
             }
@@ -1477,8 +1477,8 @@ void movball(void)
             baltim = NEWBAL;
 #ifdef SOUND
             /* start fail note */
-            ami_noteon(AMI_SYNTH_OUT, 0, 1, FAILNOTE, LONG_MAX);
-            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+FAILTIME, 1, FAILNOTE, LONG_MAX);
+            ami_noteon(AMI_SYNTH_OUT, 0, 1, FAILNOTE, AMI_LONG_MAX);
+            ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+FAILTIME, 1, FAILNOTE, AMI_LONG_MAX);
 #endif
 
         }
@@ -1502,7 +1502,7 @@ int main(int argc, char* argv[])
     ami_instchange(AMI_SYNTH_OUT, 0, 1, AMI_INST_LEAD_1_SQUARE);
     ami_starttimeout(); /* start sequencer running */
 #endif
-    jchr = LONG_MAX/((ami_maxxg(stdout)-2)/2); /* find basic joystick increment */
+    jchr = AMI_LONG_MAX/((ami_maxxg(stdout)-2)/2); /* find basic joystick increment */
     ami_curvis(stdout, FALSE); /* remove drawing cursor */
     ami_auto(stdout, FALSE); /* turn off scrolling */
     ami_font(stdout, AMI_FONT_SIGN); /* sign font */
@@ -1690,18 +1690,18 @@ int main(int argc, char* argv[])
 
         } while (fldbrk != BRKROW*BRKCOL); /* until bricks are cleared */
 #ifdef SOUND
-        ami_noteon(AMI_SYNTH_OUT,  0,                  1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*2,  1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*3,  1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*4,  1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*5,  1, AMI_NOTE_E+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*6,  1, AMI_NOTE_E+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*7,  1, AMI_NOTE_F+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*8,  1, AMI_NOTE_F+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*9,  1, AMI_NOTE_E+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*10, 1, AMI_NOTE_E+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*11, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*13, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+        ami_noteon(AMI_SYNTH_OUT,  0,                  1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*2,  1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*3,  1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*4,  1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*5,  1, AMI_NOTE_E+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*6,  1, AMI_NOTE_E+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*7,  1, AMI_NOTE_F+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*8,  1, AMI_NOTE_F+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*9,  1, AMI_NOTE_E+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*10, 1, AMI_NOTE_E+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteon(AMI_SYNTH_OUT,  ami_curtimeout()+OSEC*11, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+OSEC*13, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
 #endif
         baltim = FANWAIT; /* wait fanfare */
         clrrect(&ball); /* set ball not on screen */

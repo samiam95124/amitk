@@ -20,7 +20,7 @@ Yes, its the standard annoying utility to turn your keyoard into an organ.
 
 ami_evtrec  er;    /* event record */
 ami_channel chan;  /* channel */
-ami_long   velo;  /* velocity (ami_long scale; LONG_MAX = full) */
+ami_long   velo;  /* velocity (ami_long scale; AMI_LONG_MAX = full) */
 int        keycnt[36];
 int        ki;
 ami_long port = AMI_SYNTH_OUT; /* set default synth out */
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
 
     ami_opensynthout(port); /* open main synthesiser */
     chan = 1; /* set channel 1 */
-    velo = LONG_MAX; /* set velocity */
+    velo = AMI_LONG_MAX; /* set velocity */
     for (ki = 0; ki < 36; ki++) keycnt[ki] = 0; /* clear key down counts */
     ami_timer(stdout, 1, SECOND/4/10, TRUE); /* set basic timer */
     do { /* events */

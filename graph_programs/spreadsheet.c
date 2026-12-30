@@ -1217,8 +1217,8 @@ sheet reflows on a resize or a column width change.
 
 *******************************************************************************/
 
-/* A fraction as a ratio of LONG_MAX, which is the full scale the bars
-   work in. In integers: LONG_MAX is not representable as a double, so
+/* A fraction as a ratio of AMI_LONG_MAX, which is the full scale the bars
+   work in. In integers: AMI_LONG_MAX is not representable as a double, so
    the obvious double form rounds up to one past it, and the cast back
    overflows to a negative -- which the scroll bar rejects as an invalid
    position, exactly at the end of the sheet, where num reaches den. */
@@ -1227,9 +1227,9 @@ static ami_long fullscale(int num, int den)
 {
 
     if (den < 1 || num <= 0) return (0);
-    if (num >= den) return (LONG_MAX);
+    if (num >= den) return (AMI_LONG_MAX);
 
-    return (LONG_MAX/den*num); /* num < den, so this cannot overflow */
+    return (AMI_LONG_MAX/den*num); /* num < den, so this cannot overflow */
 
 }
 
@@ -1253,9 +1253,9 @@ static int barcell(ami_long pos, int travel)
 {
 
     if (travel < 1 || pos <= 0) return (0);
-    if (pos >= LONG_MAX) return (travel);
+    if (pos >= AMI_LONG_MAX) return (travel);
 
-    return ((int)((double)travel*((double)pos/LONG_MAX)+0.5));
+    return ((int)((double)travel*((double)pos/AMI_LONG_MAX)+0.5));
 
 }
 

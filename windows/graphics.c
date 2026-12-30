@@ -124,6 +124,13 @@ static enum { /* debug levels */
  * These parameters can be configured here at compile time, or are overriden
  * at runtime by values of the same name in the config files.
  */
+/* The API gives a ratio as a part of AMI_LONG_MAX, the full scale. RATSTEP is
+   one 256th of that scale, the step of a color component or of a scroll
+   bar's 0 to 255 range (2^23 where ami_long is 32 bits, 2^55 where it is
+   64). PROGMAX is the range of a progress bar, which Windows holds in 32
+   bits whatever the machine. */
+#define RATSTEP   (AMI_LONG_MAX/256+1)
+#define PROGMAX   0x7fffffff
 #define MAXXD     80 /* standard terminal, 80x25 */
 #define MAXYD     25
 #ifndef CONPNT
@@ -2578,7 +2585,7 @@ static int colnum(ami_color c)
 
 Translate color to rgb
 
-Translates colors to rgb, in ratioed LONG_MAX form.
+Translates colors to rgb, in ratioed AMI_LONG_MAX form.
 
 *******************************************************************************/
 
@@ -2590,15 +2597,15 @@ static void colrgb(ami_color c, ami_long* r, ami_long* g, ami_long* b)
     switch (c) { /* color */
 
         case ami_black:     *r = 0; *g = 0; *b = 0; break;
-        case ami_white:     *r = LONG_MAX; *g = LONG_MAX; *b = LONG_MAX; break;
-        case ami_red:       *r = LONG_MAX; *g = 0; *b = 0; break;
-        case ami_green:     *r = 0; *g = LONG_MAX; *b = 0; break;
-        case ami_blue:      *r = 0; *g = 0; *b = LONG_MAX; break;
-        case ami_cyan:      *r = 0; *g = LONG_MAX; *b = LONG_MAX; break;
-        case ami_yellow:    *r = LONG_MAX; *g = LONG_MAX; *b = 0; break;
-        case ami_magenta:   *r = LONG_MAX; *g = 0; *b = LONG_MAX; break;
-        case ami_backcolor: *r = 0xea*0x800000; *g = 0xe9*0x800000;
-                           *b = 0xd8*0x800000; break;
+        case ami_white:     *r = AMI_LONG_MAX; *g = AMI_LONG_MAX; *b = AMI_LONG_MAX; break;
+        case ami_red:       *r = AMI_LONG_MAX; *g = 0; *b = 0; break;
+        case ami_green:     *r = 0; *g = AMI_LONG_MAX; *b = 0; break;
+        case ami_blue:      *r = 0; *g = 0; *b = AMI_LONG_MAX; break;
+        case ami_cyan:      *r = 0; *g = AMI_LONG_MAX; *b = AMI_LONG_MAX; break;
+        case ami_yellow:    *r = AMI_LONG_MAX; *g = AMI_LONG_MAX; *b = 0; break;
+        case ami_magenta:   *r = AMI_LONG_MAX; *g = 0; *b = AMI_LONG_MAX; break;
+        case ami_backcolor: *r = 0xea*RATSTEP; *g = 0xe9*RATSTEP;
+                           *b = 0xd8*RATSTEP; break;
 
     }
 
@@ -2608,7 +2615,7 @@ static void colrgb(ami_color c, ami_long* r, ami_long* g, ami_long* b)
 
 Translate rgb to color
 
-Translates rgb to color, in ratioed LONG_MAX form. Works by choosing the nearest
+Translates rgb to color, in ratioed AMI_LONG_MAX form. Works by choosing the nearest
 colors.
 
 *******************************************************************************/
@@ -2617,14 +2624,14 @@ static void rgbcol(ami_long r, ami_long g, ami_long b, ami_color* c)
 
 {
 
-   if (r < LONG_MAX/2 && g < LONG_MAX/2 && b < LONG_MAX/2) *c = ami_black;
-   else if (r >= LONG_MAX/2 && g < LONG_MAX/2 && b < LONG_MAX/2) *c = ami_red;
-   else if (r < LONG_MAX/2 && g >= LONG_MAX/2 && b < LONG_MAX/2) *c = ami_green;
-   else if (r < LONG_MAX/2 && g < LONG_MAX/2 && b >= LONG_MAX/2) *c = ami_blue;
-   else if (r < LONG_MAX/2 && g >= LONG_MAX/2 && b >= LONG_MAX/2) *c = ami_cyan;
-   else if (r >= LONG_MAX/2 && g >= LONG_MAX/2 && b < LONG_MAX/2) *c = ami_yellow;
-   else if (r >= LONG_MAX/2 && g < LONG_MAX/2 && b >= LONG_MAX/2) *c = ami_magenta;
-   else if (r >= LONG_MAX/2 && g >= LONG_MAX/2 && b >= LONG_MAX/2) *c = ami_white;
+   if (r < AMI_LONG_MAX/2 && g < AMI_LONG_MAX/2 && b < AMI_LONG_MAX/2) *c = ami_black;
+   else if (r >= AMI_LONG_MAX/2 && g < AMI_LONG_MAX/2 && b < AMI_LONG_MAX/2) *c = ami_red;
+   else if (r < AMI_LONG_MAX/2 && g >= AMI_LONG_MAX/2 && b < AMI_LONG_MAX/2) *c = ami_green;
+   else if (r < AMI_LONG_MAX/2 && g < AMI_LONG_MAX/2 && b >= AMI_LONG_MAX/2) *c = ami_blue;
+   else if (r < AMI_LONG_MAX/2 && g >= AMI_LONG_MAX/2 && b >= AMI_LONG_MAX/2) *c = ami_cyan;
+   else if (r >= AMI_LONG_MAX/2 && g >= AMI_LONG_MAX/2 && b < AMI_LONG_MAX/2) *c = ami_yellow;
+   else if (r >= AMI_LONG_MAX/2 && g < AMI_LONG_MAX/2 && b >= AMI_LONG_MAX/2) *c = ami_magenta;
+   else if (r >= AMI_LONG_MAX/2 && g >= AMI_LONG_MAX/2 && b >= AMI_LONG_MAX/2) *c = ami_white;
    else error(esystem); /* should have been one of those */
 
 }
@@ -2633,7 +2640,7 @@ static void rgbcol(ami_long r, ami_long g, ami_long b, ami_color* c)
 
 Translate rgb to windows color
 
-Translates a ratioed LONG_MAX graph color to the windows form, which is a 32
+Translates a ratioed AMI_LONG_MAX graph color to the windows form, which is a 32
 bit word with blue, green and red bytes.
 
 *******************************************************************************/
@@ -2642,7 +2649,7 @@ static ami_long rgb2win(ami_long r, ami_long g, ami_long b)
 
 {
 
-   return ((b/8388608)*65536+(g/8388608)*256+(r/8388608));
+   return ((b/RATSTEP)*65536+(g/RATSTEP)*256+(r/RATSTEP));
 
 }
 
@@ -2650,7 +2657,7 @@ static ami_long rgb2win(ami_long r, ami_long g, ami_long b)
 
 Translate windows color to rgb color
 
-Translates a windows int color to our ratioed LONG_MAX rgb color.
+Translates a windows int color to our ratioed AMI_LONG_MAX rgb color.
 
 *******************************************************************************/
 
@@ -2658,9 +2665,9 @@ static void win2rgb(ami_long wc, ami_long* r, ami_long* g, ami_long* b)
 
 {
 
-   *r = (wc&0xff)*0x800000; /* get red value */
-   *g = (wc>>8&0xff)*0x800000; /* get greeen value */
-   *b = (wc>>16&0xff)*0x800000; /* get blue value */
+   *r = (wc&0xff)*RATSTEP; /* get red value */
+   *g = (wc>>8&0xff)*RATSTEP; /* get greeen value */
+   *b = (wc>>16&0xff)*RATSTEP; /* get blue value */
 
 }
 
@@ -3072,9 +3079,9 @@ static void newfontscn(winptr win, scnptr sc)
 
     }
     /* convert the text path angle (compass convention, 0 = north,
-       90 = east, LONG_MAX = 360 degrees) to GDI escapement, which is in
+       90 = east, AMI_LONG_MAX = 360 degrees) to GDI escapement, which is in
        tenths of a degree counterclockwise from horizontal */
-    esc = 900-(int)floor((double)sc->angle/LONG_MAX*3600.0+0.5);
+    esc = 900-(int)floor((double)sc->angle/AMI_LONG_MAX*3600.0+0.5);
     while (esc < 0) esc = esc+3600;
     while (esc >= 3600) esc = esc-3600;
     sc->font = scnfont(win, sc, esc); /* create the font, 0 for the stock one */
@@ -3697,7 +3704,7 @@ static void iniscn(winptr win, scnptr sc)
     sc->curv = win->gcurv; /* set cursor visibility */
     sc->lwidth = win->glwidth; /* set line width and style */
     sc->lstyle = win->glstyle;
-    sc->angle = LONG_MAX/4; /* set text path to normal reading (east) */
+    sc->angle = AMI_LONG_MAX/4; /* set text path to normal reading (east) */
     sc->font = 0; /* set no font active */
     sc->cfont = win->gcfont; /* set current font */
     sc->fmod = win->gfmod; /* set mix modes */
@@ -4242,7 +4249,7 @@ static void iup(winptr win)
     } else if (sc->autof)
         iscrollg(win, 0*win->charspace, -1*win->linespace); /* scroll up */
     /* check won't overflow */
-    else if (sc->cury > -LONG_MAX) {
+    else if (sc->cury > -AMI_LONG_MAX) {
 
         /* set new position */
         sc->cury = sc->cury-1;
@@ -4290,7 +4297,7 @@ static void idown(winptr win)
     /* check auto mode */
     } else if (sc->autof)
        iscrollg(win, 0*win->charspace, +1*win->linespace); /* scroll down */
-    else if (sc->cury < LONG_MAX) {
+    else if (sc->cury < AMI_LONG_MAX) {
 
        sc->cury = sc->cury+1; /* set new position */
        sc->curyg = sc->curyg+win->linespace;
@@ -4319,7 +4326,7 @@ Move cursor left internal
 
 Moves the cursor one character left. If the cursor is at the extreme left and
 auto mode is on, the cursor will wrap to the right, up one line, otherwise
-the cursor will move into negative space, limited only by LONG_MAX.
+the cursor will move into negative space, limited only by AMI_LONG_MAX.
 
 *******************************************************************************/
 
@@ -4347,7 +4354,7 @@ static void ileft(winptr win)
 
        } else
           /* check won"t overflow */
-          if (sc->curx > -LONG_MAX) {
+          if (sc->curx > -AMI_LONG_MAX) {
 
           sc->curx = sc->curx-1; /* update position */
           sc->curxg = sc->curxg-win->charspace;
@@ -4403,7 +4410,7 @@ void iright(winptr win)
           sc->curxg = 1;
 
        /* check won"t overflow */
-       } else if (sc->curx < LONG_MAX)  {
+       } else if (sc->curx < AMI_LONG_MAX)  {
 
           sc->curx = sc->curx+1; /* update position */
           sc->curxg = sc->curxg+win->charspace;
@@ -4920,7 +4927,7 @@ static void fcolor_ivf(FILE* f, ami_color c)
 Set foreground color graphical
 
 Sets the foreground color from RGB primaries. The RGB values are scaled from
-LONG_MAX, so 255 == LONG_MAX. This means that if the color resolution ever goes
+AMI_LONG_MAX, so 255 == AMI_LONG_MAX. This means that if the color resolution ever goes
 up, we will be ready.
 
 *******************************************************************************/
@@ -5064,7 +5071,7 @@ static void bcolor_ivf(FILE* f, ami_color c)
 Set background color graphical
 
 Sets the background color from RGB primaries. The RGB values are scaled from
-LONG_MAX, so 255 == LONG_MAX. This means that if the color resolution ever goes
+AMI_LONG_MAX, so 255 == AMI_LONG_MAX. This means that if the color resolution ever goes
 up, we will be ready.
 
 *******************************************************************************/
@@ -5424,9 +5431,9 @@ static void plcglyph(winptr win, char c)
     }
     /* note the system font is substituted with a scalable font when the
        text path is rotated, so it advances as proportional below */
-    if (sc->cfont->sys && sc->angle == LONG_MAX/4)
+    if (sc->cfont->sys && sc->angle == AMI_LONG_MAX/4)
         iright(win); /* move cursor right character */
-    else if (sc->angle == LONG_MAX/4) { /* normal reading text, proportional */
+    else if (sc->angle == AMI_LONG_MAX/4) { /* normal reading text, proportional */
 
         sc->curxg = sc->curxg+sc->cwid[(unsigned char)c]; /* advance the character width */
         sc->curx = sc->curxg/win->charspace+1; /* recalculate character position */
@@ -5435,7 +5442,7 @@ static void plcglyph(winptr win, char c)
     } else { /* advance along the text path direction */
 
         GDICALL(b = GetTextExtentPoint32(sc->bdc, &c, 1, &sz), !b); /* get spacing */ /* process windows error */
-        a = (double)sc->angle/LONG_MAX*2.0*PI; /* angle in radians */
+        a = (double)sc->angle/AMI_LONG_MAX*2.0*PI; /* angle in radians */
         sc->curxg = sc->curxg+(int)floor(sz.cx*sin(a)+0.5);
         sc->curyg = sc->curyg-(int)floor(sz.cx*cos(a)+0.5);
         sc->cury = sc->curyg/win->linespace+1; /* recalculate row */
@@ -5522,7 +5529,7 @@ static void iwrtstr(winptr win,  char* s)
     sc = win->screens[win->curupd-1];
     if (sc->autof) error(estrato); /* autowrap is on */
     if (!win->visible) winvis(win); /* make sure we are displayed */
-    if (sc->angle == LONG_MAX/4) { /* normal reading text */
+    if (sc->angle == AMI_LONG_MAX/4) { /* normal reading text */
 
         /* a character at a time, each at its logical place: see plcglyph */
         while (*s) plcglyph(win, *s++);
@@ -5550,23 +5557,23 @@ static void iwrtstr(winptr win,  char* s)
     }
     /* note the system font is substituted with a scalable font when the
        text path is rotated, so it advances as proportional below */
-    if (sc->cfont->sys && sc->angle == LONG_MAX/4) {
+    if (sc->cfont->sys && sc->angle == AMI_LONG_MAX/4) {
         /* perform fixed system advance */
 
-          /* should check if this exceeds LONG_MAX */
+          /* should check if this exceeds AMI_LONG_MAX */
           sc->curx = sc->curx+strlen(s); /* update position */
           sc->curxg = sc->curxg+win->charspace*strlen(s);
 
     } else { /* perform proportional version */
 
        GDICALL(b = GetTextExtentPoint32(sc->bdc, s, strlen(s), &sz), !b); /* get spacing */ /* process windows error */
-       if (sc->angle == LONG_MAX/4) { /* normal reading text */
+       if (sc->angle == AMI_LONG_MAX/4) { /* normal reading text */
 
            sc->curxg = sc->curxg+sz.cx; /* advance the character width */
 
        } else { /* advance along the text path direction */
 
-           a = (double)sc->angle/LONG_MAX*2.0*PI; /* angle in radians */
+           a = (double)sc->angle/AMI_LONG_MAX*2.0*PI; /* angle in radians */
            sc->curxg = sc->curxg+(int)floor(sz.cx*sin(a)+0.5);
            sc->curyg = sc->curyg-(int)floor(sz.cx*cos(a)+0.5);
            sc->cury = sc->curyg/win->linespace+1; /* recalculate row */
@@ -6044,7 +6051,7 @@ point on the circle is found by triangulation.
 
 The larger the circle of precision, the more angles can be represented, but
 the trade off is that the circle must not reach the edge of an int
-(-LONG_MAX..LONG_MAX). That means that the total logical coordinate space must be
+(-AMI_LONG_MAX..AMI_LONG_MAX). That means that the total logical coordinate space must be
 shortened by the precision. To find out what division of the circle precis
 represents, use cd = precis*2*PI. So, for example, precis == 100 means 628
 divisions of the circle.
@@ -6073,8 +6080,8 @@ static void iarc(winptr win, ami_long x1, ami_long y1, ami_long x2, ami_long y2,
     if (x1 > x2) { t = x1; x1 = x2; x2 = t; };
     if (y1 > y2) { t = y1; y1 = y2; y2 = t; };
     /* convert start and end to radian measure */
-    saf = sa*2.0*PI/LONG_MAX;
-    eaf = ea*2.0*PI/LONG_MAX;
+    saf = sa*2.0*PI/AMI_LONG_MAX;
+    eaf = ea*2.0*PI/AMI_LONG_MAX;
     /* find center of ellipse */
     xc = (x2-x1) / 2+x1;
     yc = (y2-y1) / 2+y1;
@@ -6142,8 +6149,8 @@ static void ifarc(winptr win, ami_long x1, ami_long y1, ami_long x2, ami_long y2
     if (x1 > x2) { t = x1; x1 = x2; x2 = t; };
     if (y1 > y2) { t = y1; y1 = y2; y2 = t; };
     /* convert start and end to radian measure */
-    saf = sa*2*PI/LONG_MAX;
-    eaf = ea*2*PI/LONG_MAX;
+    saf = sa*2*PI/AMI_LONG_MAX;
+    eaf = ea*2*PI/AMI_LONG_MAX;
     /* find center of ellipse */
     xc = (x2-x1)/2+x1;
     yc = (y2-y1)/2+y1;
@@ -6231,8 +6238,8 @@ static void ifchord(winptr win, ami_long x1, ami_long y1, ami_long x2, ami_long 
     if (x1 > x2) { t = x1; x1 = x2; x2 = t; }
     if (y1 > y2)  { t = y1; y1 = y2; y2 = t; }
     /* convert start and end to radian measure */
-    saf = sa*2*PI/LONG_MAX;
-    eaf = ea*2*PI/LONG_MAX;
+    saf = sa*2*PI/AMI_LONG_MAX;
+    eaf = ea*2*PI/AMI_LONG_MAX;
     /* find center of ellipse */
     xc = (x2-x1)/2+x1;
     yc = (y2-y1)/2+y1;
@@ -7919,7 +7926,7 @@ static void picture_ivf(FILE* f, ami_long p, ami_long x1, ami_long y1, ami_long 
 Set text draw path
 
 Sets the angle text is drawn at, in compass convention (0 = north, 90 = east),
-scaled so that LONG_MAX = 360 degrees. The default is LONG_MAX/4 (east), which
+scaled so that AMI_LONG_MAX = 360 degrees. The default is AMI_LONG_MAX/4 (east), which
 is the normal reading path. The font is recreated with the matching GDI
 escapement, which rotates the glyphs as well as the underline and strikeout
 attributes, and character advance follows the path direction.
@@ -7964,7 +7971,7 @@ static void path_ivf(FILE* f, ami_long a)
 Set viewport offset graphical
 
 Sets the offset of the viewport in logical space, in pixels, anywhere from
--LONG_MAX to LONG_MAX.
+-AMI_LONG_MAX to AMI_LONG_MAX.
 
 *******************************************************************************/
 
@@ -8536,8 +8543,8 @@ static void joymes(ami_evtrec* er, MSG* msg, int ofn, int* keep)
 
 /* A scroll bar's thumb place as a full scale value, and the reverse. The
    control's range is 0 to 255, and Windows lets the thumb travel that less
-   the page but one, so the end of the travel, not 255, is LONG_MAX, and
-   LONG_MAX set by the program puts the thumb at the end. */
+   the page but one, so the end of the travel, not 255, is AMI_LONG_MAX, and
+   AMI_LONG_MAX set by the program puts the thumb at the end. */
 
 static ami_long sclscale(wigptr wp, ami_long p)
 
@@ -8545,10 +8552,10 @@ static ami_long sclscale(wigptr wp, ami_long p)
 
     ami_long t = wp->siz > 0? 256-wp->siz: 255; /* the thumb's travel */
 
-    if (p >= t) return (LONG_MAX);
+    if (p >= t) return (AMI_LONG_MAX);
     if (p <= 0) return (0);
 
-    return ((ami_long)((double)p*LONG_MAX/t+0.5));
+    return ((ami_long)((double)p*AMI_LONG_MAX/t+0.5));
 
 }
 
@@ -8558,10 +8565,10 @@ static int sclplace(wigptr wp, ami_long r)
 
     ami_long t = wp->siz > 0? 256-wp->siz: 255; /* the thumb's travel */
 
-    if (r >= LONG_MAX) return (t);
+    if (r >= AMI_LONG_MAX) return (t);
     if (r <= 0) return (0);
 
-    return ((int)((double)r*t/LONG_MAX+0.5));
+    return ((int)((double)r*t/AMI_LONG_MAX+0.5));
 
 }
 
@@ -9028,13 +9035,13 @@ static void winevt(winptr win, ami_evtrec* er, MSG* msg, int ofn, int* keep)
                 er->sldpid = wp->id; /* set widget id */
                 /* get position */
                 if (v == SB_THUMBTRACK) /* message includes position */
-                    er->sldpos = msg->wParam/65536*(LONG_MAX/100);
+                    er->sldpos = msg->wParam/65536*(AMI_LONG_MAX/100);
                 else { /* must retrive the position by message */
 
                     unlockwin(win); unlockmain(); /* end exclusive access */
                     r = SendMessage(wp->han, TBM_GETPOS, 0, 0);
                     lockmain(); lockwin(win); /* start exclusive access */
-                    er->sldpos = r*(LONG_MAX/100); /* set position */
+                    er->sldpos = r*(AMI_LONG_MAX/100); /* set position */
 
                 }
                 *keep = TRUE; /* set keep event */
@@ -9081,7 +9088,7 @@ static void winevt(winptr win, ami_evtrec* er, MSG* msg, int ofn, int* keep)
                     er->sclpid = wp->id; /* set widget id */
                     /* the thumb's place, full scale: this took the place
                        times 2^23, whose top, 255 of them, is short of
-                       LONG_MAX by one such step, so the bar never reached
+                       AMI_LONG_MAX by one such step, so the bar never reached
                        the end the vertical one did */
                     er->sclpos = sclscale(wp, msg->wParam/0x10000);
 
@@ -9094,13 +9101,13 @@ static void winevt(winptr win, ami_evtrec* er, MSG* msg, int ofn, int* keep)
                 er->sldpid = wp->id; /* set widget id */
                 /* get position */
                 if (v == SB_THUMBTRACK) /* message includes position */
-                    er->sldpos = msg->wParam/65536*(LONG_MAX/100);
+                    er->sldpos = msg->wParam/65536*(AMI_LONG_MAX/100);
                 else { /* must retrive the position by message */
 
                     unlockwin(win); unlockmain(); /* end exclusive access */
                     r = SendMessage(wp->han, TBM_GETPOS, 0, 0);
                     lockmain(); lockwin(win); /* start exclusive access */
-                    er->sldpos = r*(LONG_MAX/100); /* set position */
+                    er->sldpos = r*(AMI_LONG_MAX/100); /* set position */
 
                 }
                 *keep = TRUE; /* set keep event */
@@ -14232,7 +14239,7 @@ static void iscrollvertg(winptr win, ami_long x1, ami_long y1, ami_long x2, ami_
 
     if (!win->visible) winvis(win); /* make sure we are displayed */
     widget(win, x1, y1, x2, y2, "", id, wtscrollvert, 0, &wp);
-    /* The scroll set for windows is arbitrary. We expand that to 0..LONG_MAX on
+    /* The scroll set for windows is arbitrary. We expand that to 0..AMI_LONG_MAX on
        messages. */
     unlockwin(win); /* end exclusive access */
     b = SetScrollRange(wp->han, SB_CTL, 0, 255, FALSE);
@@ -14362,7 +14369,7 @@ static void iscrollhorizg(winptr win, ami_long x1, ami_long y1, ami_long x2, ami
 
     if (!win->visible) winvis(win); /* make sure we are displayed */
     widget(win, x1, y1, x2, y2, "", id, wtscrollhoriz, 0, &wp);
-    /* The scroll set for windows is arbitrary. We expand that to 0..LONG_MAX on
+    /* The scroll set for windows is arbitrary. We expand that to 0..AMI_LONG_MAX on
        messages. */
     unlockwin(win); /* end exclusive access */
     b = SetScrollRange(wp->han, SB_CTL, 0, 255, FALSE);
@@ -14485,13 +14492,13 @@ static void iscrollsiz(winptr win, ami_long id, ami_long r)
     si.fMask = SIF_PAGE; /* set page size */
     si.nMin = 0; /* no min */
     si.nMax = 0; /* no max */
-    si.nPage = r/0x800000; /* set size */
+    si.nPage = (UINT)(r/RATSTEP); /* set size */
     si.nPos = 0; /* no position */
     si.nTrackPos = 0; /* no track position */
     unlockwin(win); /* end exclusive access */
     rv = SetScrollInfo(wp->han, SB_CTL, &si, TRUE);
     lockwin(win); /* start exclusive access */
-    wp->siz = r/0x800000; /* set size */
+    wp->siz = r/RATSTEP; /* set size */
 
 }
 
@@ -15008,9 +15015,9 @@ static void iprogbarg(winptr win, ami_long x1, ami_long y1, ami_long x2, ami_lon
     if (!win->visible) winvis(win); /* make sure we are displayed */
     /* create the progress bar */
     widget(win, x1, y1, x2, y2, "", id, wtprogressbar, 0, &wp);
-    /* use 0..LONG_MAX ratio */
+    /* the bar's own range is 32 bits: the position is scaled to it */
     unlockwin(win); /* end exclusive access */
-    r = SendMessage(wp->han, PBM_SETRANGE32, 0, LONG_MAX);
+    r = SendMessage(wp->han, PBM_SETRANGE32, 0, PROGMAX);
     lockwin(win); /* start exclusive access */
 
 }
@@ -15058,7 +15065,7 @@ static void progbar_ivf(FILE* f, ami_long x1, ami_long y1, ami_long x2, ami_long
 
 Set progress bar position
 
-Sets the position of a progress bar, from 0 to LONG_MAX.
+Sets the position of a progress bar, from 0 to AMI_LONG_MAX.
 
 *******************************************************************************/
 
@@ -15075,7 +15082,7 @@ static void iprogbarpos(winptr win, ami_long id, ami_long pos)
    if (!wp) error(ewignf); /* not found */
    /* set the range */
    unlockwin(win); /* end exclusive access */
-   r = SendMessage(wp->han, PBM_SETPOS, pos, 0);
+   r = SendMessage(wp->han, PBM_SETPOS, (WPARAM)(pos/(AMI_LONG_MAX/PROGMAX)), 0);
    lockwin(win); /* start exclusive access */
 
 }

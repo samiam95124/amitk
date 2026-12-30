@@ -294,7 +294,7 @@ Odds and ends
 /* A colour named the way everybody names one, in parts of 255.
 
    The library takes each part as a fraction of the whole range of a
-   long, not as a byte: 245 out of LONG_MAX is not a light grey, it is
+   long, not as a byte: 245 out of AMI_LONG_MAX is not a light grey, it is
    black, and every "quiet grey" in this program was black until this
    was noticed. Written once, here, so it cannot be got wrong twice.
 
@@ -308,7 +308,7 @@ static ami_long rgb(int c)
     if (c < 0) c = 0;
     if (c > 255) c = 255;
 
-    return ((ami_long)c*(LONG_MAX/255));
+    return ((ami_long)c*(AMI_LONG_MAX/255));
 
 }
 
@@ -774,8 +774,8 @@ window it came from, so there is nothing to arrange.
 
 *******************************************************************************/
 
-/* The scroll bar runs from 0 to LONG_MAX. The arithmetic is integer on
-   purpose: LONG_MAX does not survive a trip through a double -- it
+/* The scroll bar runs from 0 to AMI_LONG_MAX. The arithmetic is integer on
+   purpose: AMI_LONG_MAX does not survive a trip through a double -- it
    rounds up to 2^63 and comes back negative -- and the bar answers an
    out of range position with an error. */
 static ami_long fullscale(int num, int den)
@@ -783,9 +783,9 @@ static ami_long fullscale(int num, int den)
 {
 
     if (den < 1 || num <= 0) return (0);
-    if (num >= den) return (LONG_MAX);
+    if (num >= den) return (AMI_LONG_MAX);
 
-    return (LONG_MAX/den*num); /* num < den, so this cannot overflow */
+    return (AMI_LONG_MAX/den*num); /* num < den, so this cannot overflow */
 
 }
 
@@ -801,9 +801,9 @@ static int scaleback(ami_long pos, int travel)
 {
 
     if (travel < 1 || pos <= 0) return (0);
-    if (pos >= LONG_MAX) return (travel);
+    if (pos >= AMI_LONG_MAX) return (travel);
 
-    return ((int)((double)travel*((double)pos/LONG_MAX)+0.5));
+    return ((int)((double)travel*((double)pos/AMI_LONG_MAX)+0.5));
 
 }
 

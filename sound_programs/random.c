@@ -79,7 +79,7 @@ int main(int argc, char **argv)
         /* Generate a random key */
         key = 60 + (int)(12.0f * rand() / (float) RAND_MAX)-1;
         /* Play a note */
-        ami_noteon(dport, 0, 1, key, LONG_MAX);
+        ami_noteon(dport, 0, 1, key, AMI_LONG_MAX);
         /* Sleep for .1 second */
         waittime(SECOND/10);
         /* Stop the note */

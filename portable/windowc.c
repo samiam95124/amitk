@@ -1710,7 +1710,7 @@ static void setattrs(int at)
 Output character to root window
 
 Outputs a single character to the root window and advances the x cursor. Note
-we assume auto is off and x can climb to infinity (LONG_MAX).
+we assume auto is off and x can climb to infinity (AMI_LONG_MAX).
 
 *******************************************************************************/
 
@@ -1728,7 +1728,7 @@ static void wrtchr(char c)
 Output character string to root window
 
 Outputs a string to the root window and advances the x cursor. Note we assume
-auto is off and x can climb to infinity (LONG_MAX).
+auto is off and x can climb to infinity (AMI_LONG_MAX).
 
 *******************************************************************************/
 
@@ -1745,7 +1745,7 @@ static void wrtstr(char* s)
 Output extended character string to root window
 
 Outputs a string to the root window and advances the x cursor. Note we assume
-auto is off and x can climb to infinity (LONG_MAX). This routine writes extended
+auto is off and x can climb to infinity (AMI_LONG_MAX). This routine writes extended
 UTF-8 characters, meaning that it only advances the cursor once for the whole
 string.
 
@@ -1782,7 +1782,7 @@ static int inrect(ami_long x, ami_long y, rectangle* r)
 Output character to root window with clipping
 
 Outputs a single character to the root window and advances the x cursor. Note
-we assume auto is off and x can climb to infinity (LONG_MAX).
+we assume auto is off and x can climb to infinity (AMI_LONG_MAX).
 
 Clips to the given rectangle. Note the cursor position is still advanced.
 
@@ -1807,7 +1807,7 @@ static void wrtchrclp(char c, rectangle* cr)
 Output character string to root window with clipping
 
 Outputs a string to the root window and advances the x cursor. Note we assume
-auto is off and x can climb to infinity (LONG_MAX).
+auto is off and x can climb to infinity (AMI_LONG_MAX).
 
 Clips to the given rectangle. Note the cursor position is still advanced.
 
@@ -1826,7 +1826,7 @@ static void wrtstrclp(char* s, ami_long l, rectangle* cr)
 Output extended character string to root window
 
 Outputs a string to the root window and advances the x cursor. Note we assume
-auto is off and x can climb to infinity (LONG_MAX). This routine writes extended
+auto is off and x can climb to infinity (AMI_LONG_MAX). This routine writes extended
 UTF-8 characters, meaning that it only advances the cursor once for the whole
 string.
 
@@ -4787,7 +4787,7 @@ Move cursor up
 Moves the cursor position up one line. If the cursor is at screen top, and auto
 is on, the screen is scrolled up, meaning that the screen contents are moved
 down a line of text. If auto is off, the cursor can simply continue into
-negative space as long as it stays within the bounds -LONG_MAX to LONG_MAX.
+negative space as long as it stays within the bounds -AMI_LONG_MAX to AMI_LONG_MAX.
 
 *******************************************************************************/
 
@@ -4802,7 +4802,7 @@ static void iup(FILE* f)
     if (win->cury > 1) win->cury--; /* update position */
     else if (win->autof) intscroll(win, 0, -1); /* scroll up */
     /* check won't overflow */
-    else if (win->cury > -LONG_MAX) win->cury--; /* set new position */
+    else if (win->cury > -AMI_LONG_MAX) win->cury--; /* set new position */
     setcur(win); /* activate cursor onscreen as required */
 
 }
@@ -4814,7 +4814,7 @@ Move cursor down
 Moves the cursor position down one line. If the cursor is at screen bottom, and
 auto is on, the screen is scrolled down, meaning that the screen contents are
 moved up a line of text. If auto is off, the cursor can simply continue into
-undrawn space as long as it stays within the bounds of -LONG_MAX to LONG_MAX.
+undrawn space as long as it stays within the bounds of -AMI_LONG_MAX to AMI_LONG_MAX.
 
 *******************************************************************************/
 
@@ -4830,7 +4830,7 @@ static void idown(FILE* f)
     if (win->cury < win->maxy) win->cury++; /* update position */
     else if (win->autof) intscroll(win, 0, +1); /* scroll down */
     /* check won't overflow */
-    else if (win->cury < LONG_MAX) win->cury++; /* set new position */
+    else if (win->cury < AMI_LONG_MAX) win->cury++; /* set new position */
     setcur(win); /* activate cursor onscreen as required */
 
 }
@@ -4863,7 +4863,7 @@ static void ileft(FILE* f)
 
         } else
             /* check won't overflow */
-            if (win->curx > -LONG_MAX) win->curx--; /* update position */
+            if (win->curx > -AMI_LONG_MAX) win->curx--; /* update position */
 
     }
     setcur(win); /* activate cursor onscreen as required */
@@ -4896,7 +4896,7 @@ static void iright(FILE* f)
 
         } else
             /* check won't overflow */
-            if (win->curx < LONG_MAX) win->curx++; /* update position */
+            if (win->curx < AMI_LONG_MAX) win->curx++; /* update position */
 
     }
     setcur(win); /* activate cursor onscreen as required */
@@ -6983,7 +6983,7 @@ static void iwrtstrn(FILE* f, char* s, ami_long n)
             }
 
         }
-        if (win->curx < LONG_MAX) win->curx++; /* next location */
+        if (win->curx < AMI_LONG_MAX) win->curx++; /* next location */
         s++; /* next character */
         n--; /* count */
 

@@ -56,9 +56,9 @@ static void playnote(ami_note n, int nt)
 {
 
 /*printf("Note: %d Time: %d\n", n, nt);*/
-   ami_noteon(dport, 0, 1, n, LONG_MAX); /* turn on the note */
+   ami_noteon(dport, 0, 1, n, AMI_LONG_MAX); /* turn on the note */
    waittime(nt); /* wait time */
-   ami_noteoff(dport, 0, 1, n, LONG_MAX); /* turn off the note */
+   ami_noteoff(dport, 0, 1, n, AMI_LONG_MAX); /* turn off the note */
 
 }
 

@@ -299,8 +299,8 @@ static ami_long rndr(ctx* c, ami_long lo, ami_long hi)
 static ami_long rndx(ctx* c) { return (rndr(c, 1, ami_maxxg(c->f))); }
 static ami_long rndy(ctx* c) { return (rndr(c, 1, ami_maxyg(c->f))); }
 
-/* a ratioed value, 0 to LONG_MAX, as colors and angles take */
-static ami_long rndratio(ctx* c) { return ((ami_long)(rnd64(c) & LONG_MAX)); }
+/* a ratioed value, 0 to AMI_LONG_MAX, as colors and angles take */
+static ami_long rndratio(ctx* c) { return ((ami_long)(rnd64(c) & AMI_LONG_MAX)); }
 
 /* a random printable string */
 static void rndstr(ctx* c, char* s, int max)

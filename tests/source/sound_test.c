@@ -449,7 +449,7 @@ void playrand(ami_long port, ami_long notes)
         /* Generate a random key */
         key = 60 + (int)(12.0f * rand() / (float) RAND_MAX)-1;
         /* Play a note */
-        ami_noteon(port, 0, 1, key, LONG_MAX);
+        ami_noteon(port, 0, 1, key, AMI_LONG_MAX);
         /* Sleep for 1/10 second */
         waittime(SECOND/20);
         /* Stop the note */
@@ -473,7 +473,7 @@ void playnote(ami_long port, ami_note n)
 
 {
 
-    ami_noteon(port, 0, 1, n, LONG_MAX); /* play middle C */
+    ami_noteon(port, 0, 1, n, AMI_LONG_MAX); /* play middle C */
     waittime(SECOND/4);
     ami_noteoff(port, 0, 1, n, 0);
     waittime(SECOND/4);
@@ -493,31 +493,31 @@ void playscale(ami_long port, ami_long t)
 
 {
 
-    ami_noteon(port, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
-    ami_noteon(port, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
-    ami_noteon(port, 0, 1, AMI_NOTE_E+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_E+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_E+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
-    ami_noteon(port, 0, 1, AMI_NOTE_F+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_F+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_F+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
-    ami_noteon(port, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
-    ami_noteon(port, 0, 1, AMI_NOTE_A+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_A+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_A+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
-    ami_noteon(port, 0, 1, AMI_NOTE_B+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(port, 0, 1, AMI_NOTE_B+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(t);
     ami_noteoff(port, 0, 1, AMI_NOTE_B+AMI_OCTAVE_6, 0);
     waittime(SECOND/4);
@@ -633,7 +633,7 @@ int main(int argc, char *argv[])
     for (n = AMI_NOTE_C+AMI_OCTAVE_1; n <= AMI_NOTE_G+AMI_OCTAVE_11; n++) {
 
         printf("%lld ", AMI_LONG_CAST(n));
-        ami_noteon(dport, 0, 1, n, LONG_MAX);
+        ami_noteon(dport, 0, 1, n, AMI_LONG_MAX);
         waittime(SECOND/10);
         ami_noteoff(dport, 0, 1, n, 0);
 
@@ -654,7 +654,7 @@ int main(int argc, char *argv[])
 
         printf("%lld ", AMI_LONG_CAST(ins));
         ami_instchange(dport, 0, 1, ins);
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/10);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/10);
@@ -676,7 +676,7 @@ int main(int argc, char *argv[])
     for (n = AMI_NOTE_ACOUSTIC_BASS_DRUM; n <= AMI_NOTE_OPEN_TRIANGLE; n++) {
 
         printf("%lld ", AMI_LONG_CAST(n));
-        ami_noteon(dport, 0, 10, n, LONG_MAX);
+        ami_noteon(dport, 0, 10, n, AMI_LONG_MAX);
         waittime(SECOND/10);
         ami_noteoff(dport, 0, 10, n, 0);
         waittime(SECOND/10);
@@ -711,7 +711,7 @@ int main(int argc, char *argv[])
     ami_instchange(dport, 0, 1, AMI_INST_ACOUSTIC_GRAND);
     for (i = 0; i < 20; i++) {
 
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, i*(LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, i*(AMI_LONG_MAX/20));
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -792,12 +792,12 @@ int main(int argc, char *argv[])
     waitret();
     for (i = 0; i <= 10; i++) {
 
-        printf("Attack: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/10)));
-        ami_attack(dport, 0, 1, i*(LONG_MAX/10));
+        printf("Attack: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/10)));
+        ami_attack(dport, 0, 1, i*(AMI_LONG_MAX/10));
         playnote(dport, AMI_NOTE_C+AMI_OCTAVE_6);
 
     }
-    ami_attack(dport, 0, 1, LONG_MAX/2); /* reset normal */
+    ami_attack(dport, 0, 1, AMI_LONG_MAX/2); /* reset normal */
     printf("Complete\n");
     waitret();
 
@@ -811,12 +811,12 @@ int main(int argc, char *argv[])
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
     for (i = 0; i <= 10; i++) {
 
-        printf("Attack: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/10)));
-        ami_attack(dport, 0, 1, i*(LONG_MAX/10));
+        printf("Attack: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/10)));
+        ami_attack(dport, 0, 1, i*(AMI_LONG_MAX/10));
         playnote(dport, AMI_NOTE_C+AMI_OCTAVE_6);
 
     }
-    ami_attack(dport, 0, 1, LONG_MAX/2); /* reset normal */
+    ami_attack(dport, 0, 1, AMI_LONG_MAX/2); /* reset normal */
     printf("Complete\n");
     waitret();
 
@@ -831,12 +831,12 @@ int main(int argc, char *argv[])
     ami_instchange(dport, 0, 1, AMI_INST_ACOUSTIC_GRAND);
     for (i = 0; i <= 10; i++) {
 
-        printf("Release: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/10)));
-        ami_release(dport, 0, 1, i*(LONG_MAX/10));
+        printf("Release: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/10)));
+        ami_release(dport, 0, 1, i*(AMI_LONG_MAX/10));
         playnote(dport, AMI_NOTE_C+AMI_OCTAVE_6);
 
     }
-    ami_release(dport, 0, 1, LONG_MAX/2); /* reset normal */
+    ami_release(dport, 0, 1, AMI_LONG_MAX/2); /* reset normal */
     printf("Complete\n");
     waitret();
 
@@ -850,12 +850,12 @@ int main(int argc, char *argv[])
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
     for (i = 0; i <= 10; i++) {
 
-        printf("Release: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/10)));
-        ami_release(dport, 0, 1, i*(LONG_MAX/10));
+        printf("Release: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/10)));
+        ami_release(dport, 0, 1, i*(AMI_LONG_MAX/10));
         playnote(dport, AMI_NOTE_C+AMI_OCTAVE_6);
 
     }
-    ami_release(dport, 0, 1, LONG_MAX/2); /* reset normal */
+    ami_release(dport, 0, 1, AMI_LONG_MAX/2); /* reset normal */
     printf("Complete\n");
     waitret();
 
@@ -869,22 +869,22 @@ int main(int argc, char *argv[])
     waitret();
     ami_instchange(dport, 0, 1, AMI_INST_ACOUSTIC_GRAND);
     ami_legato(dport, 0, 1, FALSE);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
     waittime(SECOND/4);
-    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
     waittime(SECOND/4);
     /* turn off both */
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* now repeat with legato on */
     ami_legato(dport, 0, 1, TRUE);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
     waittime(SECOND/4);
-    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
     waittime(SECOND/4);
     /* turn off both */
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
     ami_legato(dport, 0, 1, FALSE); /* reset normal */
     printf("Complete\n");
     waitret();
@@ -898,22 +898,22 @@ int main(int argc, char *argv[])
     waitret();
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
     ami_legato(dport, 0, 1, FALSE);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
     waittime(SECOND/4);
-    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
     waittime(SECOND/4);
     /* turn off both */
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* now repeat with legato on */
     ami_legato(dport, 0, 1, TRUE);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
     waittime(SECOND/4);
-    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+    ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
     waittime(SECOND/4);
     /* turn off both */
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
     ami_legato(dport, 0, 1, FALSE); /* reset normal */
     printf("Complete\n");
     waitret();
@@ -930,25 +930,25 @@ int main(int argc, char *argv[])
     ami_instchange(dport, 0, 1, AMI_INST_ACOUSTIC_GRAND);
     for (i = 0; i < 10; i++) {
 
-        printf("Portamento time: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/10)));
-        ami_porttime(dport, 0, 1, i*(LONG_MAX/10));
+        printf("Portamento time: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/10)));
+        ami_porttime(dport, 0, 1, i*(AMI_LONG_MAX/10));
         ami_portamento(dport, 0, 1, FALSE);
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
         waittime(SECOND/4);
-        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
         waittime(SECOND/4);
         /* turn off both */
-        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
         /* now repeat with portamento on */
         ami_portamento(dport, 0, 1, TRUE);
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
         waittime(SECOND/4);
-        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
         waittime(SECOND/4);
         /* turn off both */
-        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
 
     }
     ami_portamento(dport, 0, 1, FALSE); /* reset normal */
@@ -965,24 +965,24 @@ int main(int argc, char *argv[])
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
     for (i = 0; i < 10; i++) {
 
-        printf("Portamento time: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/10)));
+        printf("Portamento time: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/10)));
         ami_portamento(dport, 0, 1, FALSE);
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
         waittime(SECOND/4);
-        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
         waittime(SECOND/4);
         /* turn off both */
-        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
         /* now repeat with portamento on */
         ami_portamento(dport, 0, 1, TRUE);
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX); /* play middle C */
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX); /* play middle C */
         waittime(SECOND/4);
-        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX); /* play D */
+        ami_noteon(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX); /* play D */
         waittime(SECOND/4);
         /* turn off both */
-        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
-        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
+        ami_noteoff(dport, 0, 1, AMI_NOTE_D+AMI_OCTAVE_6, AMI_LONG_MAX);
 
     }
     ami_portamento(dport, 0, 1, FALSE); /* reset normal */
@@ -996,18 +996,18 @@ int main(int argc, char *argv[])
     printf("\n===== Test 19 =====\n\n");
     printf("Channel volume test. Play note continuously while advancing volume\n");
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* advance volume sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Volume: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_volsynthchan(dport, 0, 1, i*(LONG_MAX/20));
+        printf("Volume: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_volsynthchan(dport, 0, 1, i*(AMI_LONG_MAX/20));
         waittime(SECOND/4);
 
     }
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* reset channel vol to midline */
-    ami_volsynthchan(dport, 0, 1, LONG_MAX/2);
+    ami_volsynthchan(dport, 0, 1, AMI_LONG_MAX/2);
     printf("Complete\n");
     waitret();
 
@@ -1019,16 +1019,16 @@ int main(int argc, char *argv[])
     printf("Channel balance test. Play note continuously while changing\n");
     printf("from to right\n");
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* advance volume sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Balance: %lld\n", AMI_LONG_CAST((i-10)*(LONG_MAX/10)));
-        ami_balance(dport, 0, 1, (i-10)*(LONG_MAX/10));
+        printf("Balance: %lld\n", AMI_LONG_CAST((i-10)*(AMI_LONG_MAX/10)));
+        ami_balance(dport, 0, 1, (i-10)*(AMI_LONG_MAX/10));
         waittime(SECOND/4);
 
     }
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* reset channel balance to midline */
     ami_balance(dport, 0, 1, 0);
     printf("Complete\n");
@@ -1041,16 +1041,16 @@ int main(int argc, char *argv[])
     printf("\n===== Test 21 =====\n\n");
     printf("Channel vibrato test. Play note continuously while advancing vibrato\n");
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* advance vibrato sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Vibrato: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_vibrato(dport, 0, 1, i*(LONG_MAX/20));
+        printf("Vibrato: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_vibrato(dport, 0, 1, i*(AMI_LONG_MAX/20));
         waittime(SECOND);
 
     }
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* reset channel vibrato to midline */
     ami_vibrato(dport, 0, 1, 0);
     printf("Complete\n");
@@ -1064,16 +1064,16 @@ int main(int argc, char *argv[])
     printf("Channel pan test. Play note continuously while changing\n");
     printf("pan from left to right\n");
     ami_instchange(dport, 0, 1, AMI_INST_DRAWBAR_ORGAN);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* advance pan sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Pan: %lld\n", AMI_LONG_CAST((i-10)*(LONG_MAX/10)));
-        ami_pan(dport, 0, 1, (i-10)*(LONG_MAX/10));
+        printf("Pan: %lld\n", AMI_LONG_CAST((i-10)*(AMI_LONG_MAX/10)));
+        ami_pan(dport, 0, 1, (i-10)*(AMI_LONG_MAX/10));
         waittime(SECOND/4);
 
     }
-    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     /* reset channel pan to midline */
     ami_pan(dport, 0, 1, 0);
     printf("Complete\n");
@@ -1089,9 +1089,9 @@ int main(int argc, char *argv[])
     /* advance timbre sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Timbre: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_timbre(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Timbre: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_timbre(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1112,9 +1112,9 @@ int main(int argc, char *argv[])
     /* advance brightness sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Brightness: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_brightness(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Brightness: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_brightness(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1135,9 +1135,9 @@ int main(int argc, char *argv[])
     /* advance reverb sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Reverb: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_reverb(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Reverb: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_reverb(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1159,9 +1159,9 @@ int main(int argc, char *argv[])
     /* advance tremulo sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Tremulo: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_tremulo(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Tremulo: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_tremulo(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1183,9 +1183,9 @@ int main(int argc, char *argv[])
     /* advance chorus sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Chorus: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_chorus(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Chorus: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_chorus(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1206,9 +1206,9 @@ int main(int argc, char *argv[])
     /* advance celeste sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Celeste: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_celeste(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Celeste: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_celeste(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1229,9 +1229,9 @@ int main(int argc, char *argv[])
     /* advance phaser sets on channel while playing */
     for (i = 0; i < 20; i++) {
 
-        printf("Phaser: %lld\n", AMI_LONG_CAST(i*(LONG_MAX/20)));
-        ami_phaser(dport, 0, 1, i*(LONG_MAX/20));
-        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+        printf("Phaser: %lld\n", AMI_LONG_CAST(i*(AMI_LONG_MAX/20)));
+        ami_phaser(dport, 0, 1, i*(AMI_LONG_MAX/20));
+        ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
         waittime(SECOND/4);
         ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
         waittime(SECOND/4);
@@ -1251,16 +1251,16 @@ int main(int argc, char *argv[])
     printf("\n===== Test 30 =====\n\n");
     printf("pitch wheel. Vary pitch wheel while playing continuously\n");
     ami_instchange(dport, 0, 1, AMI_INST_LEAD_1_SQUARE);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     for (j = 0; j < 10; j++) {
 
-        printf("Pitchrange: %lld\n", AMI_LONG_CAST(j*(LONG_MAX/10)));
-        ami_pitchrange(dport, 0, 1, j*(LONG_MAX/10));
+        printf("Pitchrange: %lld\n", AMI_LONG_CAST(j*(AMI_LONG_MAX/10)));
+        ami_pitchrange(dport, 0, 1, j*(AMI_LONG_MAX/10));
         for (x = 0; x < 10; x++)
             for (i = 0; i < 10; i++) {
 
-            printf("Pitch: %lld\n", AMI_LONG_CAST((i-5)*(LONG_MAX/5)));
-            ami_pitch(dport, 0, 1, (i-5)*(LONG_MAX/5));
+            printf("Pitch: %lld\n", AMI_LONG_CAST((i-5)*(AMI_LONG_MAX/5)));
+            ami_pitch(dport, 0, 1, (i-5)*(AMI_LONG_MAX/5));
             waittime(SECOND/100);
 
         }
@@ -1394,7 +1394,7 @@ newtests:
 
         for (i = 0; i < 8; i++) {
 
-            ami_noteon(dport, (i+1)*(SECOND/3), 1, sc[i], LONG_MAX);
+            ami_noteon(dport, (i+1)*(SECOND/3), 1, sc[i], AMI_LONG_MAX);
             ami_noteoff(dport, (i+1)*(SECOND/3)+SECOND/4, 1, sc[i], 0);
 
         }
@@ -1427,7 +1427,7 @@ newtests:
             sm.st = st_noteon;
             sm.ntc = 1;
             sm.ntn = AMI_NOTE_C+AMI_OCTAVE_6+i*4;
-            sm.ntv = LONG_MAX;
+            sm.ntv = AMI_LONG_MAX;
             ami_wrsynth(dport, &sm);
             waittime(SECOND/3);
             sm.st = st_noteoff;
@@ -1451,16 +1451,16 @@ newtests:
     printf("soundfont default routes channel pressure to vibrato, so on\n");
     printf("fluidsynth the note should take on a deepening vibrato in\n");
     printf("the second half; a synth may also ignore both.\n");
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     for (i = 0; i < 10; i++) {
 
-        ami_aftertouch(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, i*(LONG_MAX/10));
+        ami_aftertouch(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, i*(AMI_LONG_MAX/10));
         waittime(SECOND/10);
 
     }
     for (i = 0; i < 10; i++) {
 
-        ami_pressure(dport, 0, 1, i*(LONG_MAX/10));
+        ami_pressure(dport, 0, 1, i*(AMI_LONG_MAX/10));
         waittime(SECOND/10);
 
     }
@@ -1482,17 +1482,17 @@ newtests:
     printf("Mono and poly. In mono a second note silences the first; in\n");
     printf("poly they sound together. The same pair is played each way.\n");
     ami_mono(dport, 0, 1, 1);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(SECOND/2);
-    ami_noteon(dport, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(SECOND/2);
     ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
     ami_noteoff(dport, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, 0);
     ami_poly(dport, 0, 1);
     waittime(SECOND/2);
-    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(SECOND/2);
-    ami_noteon(dport, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, LONG_MAX);
+    ami_noteon(dport, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, AMI_LONG_MAX);
     waittime(SECOND/2);
     ami_noteoff(dport, 0, 1, AMI_NOTE_C+AMI_OCTAVE_6, 0);
     ami_noteoff(dport, 0, 1, AMI_NOTE_G+AMI_OCTAVE_6, 0);
@@ -1568,13 +1568,13 @@ newtests:
     makewav("sound_test.wav", 523.25, 1.5);
     ami_openwaveout(wport); /* so the test runs on its own, "sound_test 39" */
     ami_loadwave(1, "sound_test.wav");
-    ami_volwave(wport, 0, LONG_MAX);
+    ami_volwave(wport, 0, AMI_LONG_MAX);
     ami_playwave(wport, 0, 1);
     ami_waitwave(wport);
-    ami_volwave(wport, 0, LONG_MAX/4);
+    ami_volwave(wport, 0, AMI_LONG_MAX/4);
     ami_playwave(wport, 0, 1);
     ami_waitwave(wport);
-    ami_volwave(wport, 0, LONG_MAX);
+    ami_volwave(wport, 0, AMI_LONG_MAX);
     ami_delwave(1);
     remove("sound_test.wav");
     ami_closewaveout(wport);
@@ -1694,18 +1694,18 @@ newtests:
 
                     loopfails = 0;
                     /* one of each kind down the wire ... */
-                    ami_noteon(vout, 0, 1, 61, LONG_MAX);
+                    ami_noteon(vout, 0, 1, 61, AMI_LONG_MAX);
                     ami_noteoff(vout, 0, 1, 61, 0);
                     ami_instchange(vout, 0, 2, 42);
-                    ami_pressure(vout, 0, 3, LONG_MAX/2);
-                    ami_pitch(vout, 0, 4, LONG_MAX/2);
+                    ami_pressure(vout, 0, 3, AMI_LONG_MAX/2);
+                    ami_pitch(vout, 0, 4, AMI_LONG_MAX/2);
                     /* ... and back, in order. The values scale to seven
                        (or for pitch, fourteen) bits on the wire, so what
                        returns is what was sent to within one wire step. */
                     ami_rdsynth(vin, &sm);
                     loopchk("loop note on", sm.st == st_noteon &&
                             sm.ntc == 1 && sm.ntn == 61 &&
-                            loopnear(sm.ntv, LONG_MAX, LONG_MAX/64));
+                            loopnear(sm.ntv, AMI_LONG_MAX, AMI_LONG_MAX/64));
                     ami_rdsynth(vin, &sm);
                     loopchk("loop note off", sm.st == st_noteoff &&
                             sm.ntc == 1 && sm.ntn == 61 && sm.ntv == 0);
@@ -1715,11 +1715,11 @@ newtests:
                     ami_rdsynth(vin, &sm);
                     loopchk("loop pressure", sm.st == st_pressure &&
                             sm.ntc == 3 &&
-                            loopnear(sm.ntv, LONG_MAX/2, LONG_MAX/64));
+                            loopnear(sm.ntv, AMI_LONG_MAX/2, AMI_LONG_MAX/64));
                     ami_rdsynth(vin, &sm);
                     loopchk("loop pitch bend", sm.st == st_pitch &&
                             sm.vsc == 4 &&
-                            loopnear(sm.vsv, LONG_MAX/2, LONG_MAX/4096));
+                            loopnear(sm.vsv, AMI_LONG_MAX/2, AMI_LONG_MAX/4096));
                     printf("Loop test: %s\n", loopfails?
                            "*** FAILS ***": "all pass");
 

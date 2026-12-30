@@ -112,9 +112,9 @@ int main(void)
 
     /* bars */
     ami_scrollvert(win, 100, 2, 100, 15, WSCROLLV);
-    ami_scrollsiz(win, WSCROLLV, LONG_MAX/4);
+    ami_scrollsiz(win, WSCROLLV, AMI_LONG_MAX/4);
     ami_scrollhoriz(win, 56, 17, 98, 17, WSCROLLH);
-    ami_scrollsiz(win, WSCROLLH, LONG_MAX/4);
+    ami_scrollsiz(win, WSCROLLH, AMI_LONG_MAX/4);
     ami_slidehoriz(win, 56, 19, 98, 19, 0, WSLIDEH);
 
     done = FALSE;
@@ -176,7 +176,7 @@ int main(void)
 
             case ami_etsclpos:
                 snprintf(buff, sizeof(buff), "scroll %lld position %lld%%",
-                         AMI_LONG_CAST(er.sclpid), AMI_LONG_CAST(er.sclpos/(LONG_MAX/100+1)));
+                         AMI_LONG_CAST(er.sclpid), AMI_LONG_CAST(er.sclpos/(AMI_LONG_MAX/100+1)));
                 report(buff);
                 ami_progbarpos(win, WPROG, er.sclpos);
                 break;
@@ -202,7 +202,7 @@ int main(void)
 
             case ami_etsldpos:
                 snprintf(buff, sizeof(buff), "slider %lld position %lld%%",
-                         AMI_LONG_CAST(er.sldpid), AMI_LONG_CAST(er.sldpos/(LONG_MAX/100+1)));
+                         AMI_LONG_CAST(er.sldpid), AMI_LONG_CAST(er.sldpos/(AMI_LONG_MAX/100+1)));
                 report(buff);
                 ami_progbarpos(win, WPROG, er.sldpos);
                 break;

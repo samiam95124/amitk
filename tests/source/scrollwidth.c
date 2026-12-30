@@ -58,8 +58,8 @@ int main(void)
     ami_scrollvert(win, ami_maxx(win)-sbw+1, 1, ami_maxx(win),
                    ami_maxy(win), BARID);
     /* a thumb of a quarter, half way down, so there is something to see */
-    ami_scrollsiz(win, BARID, LONG_MAX/4);
-    ami_scrollpos(win, BARID, LONG_MAX/2);
+    ami_scrollsiz(win, BARID, AMI_LONG_MAX/4);
+    ami_scrollpos(win, BARID, AMI_LONG_MAX/2);
     /* the ruler: dots to the bar's column, so the empty column shows */
     for (y = 1; y <= ami_maxy(win); y++) {
 
