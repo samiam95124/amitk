@@ -11,9 +11,9 @@ the window goes on working -- it draws, it reports redraw, it answers
 the mouse -- so the program looks like one that has decided to ignore
 being resized.
 
-A position is a fraction of the whole range of a long, so LONG_MAX is
+A position is a fraction of the whole range of a long, so AMI_LONG_MAX is
 full and 0 is empty. LONG_MIN is not a position, and a program can
-arrive at one easily: (double)pos/max*(double)LONG_MAX comes to exactly
+arrive at one easily: (double)pos/max*(double)AMI_LONG_MAX comes to exactly
 2^63 when pos reaches max, which is one more than a long holds, and
 converting it is undefined -- on this machine it is LONG_MIN. That is
 how this was found.
@@ -172,14 +172,14 @@ int main(int argc, char* argv[])
         if (er.etype == ami_ettim && moving && bar) {
 
             step = (step+1)%20;
-            /* What a position worked out as (double)pos/max*(double)LONG_MAX
+            /* What a position worked out as (double)pos/max*(double)AMI_LONG_MAX
                comes to when pos reaches max: the product is 2^63, which
                is one more than a long can hold, and converting it is
                undefined -- on this machine it is LONG_MIN. */
-            if (full && step == 0) ami_progbarpos(stdout, PROGID, LONG_MAX);
+            if (full && step == 0) ami_progbarpos(stdout, PROGID, AMI_LONG_MAX);
             else if (overflow && step == 0)
                 ami_progbarpos(stdout, PROGID, LONG_MIN);
-            else ami_progbarpos(stdout, PROGID, LONG_MAX/20*step);
+            else ami_progbarpos(stdout, PROGID, AMI_LONG_MAX/20*step);
 
         }
 

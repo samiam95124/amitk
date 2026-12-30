@@ -115,11 +115,11 @@ a frame can be called out by number and revisited alone.
 #define GREENP(v) (v >> 8 & 0xff)
 #define BLUEP(v)  (v & 0xff)
 
-/* macros to unpack color table entries to LONG_MAX ratioed numbers */
-/* unpack to full scale: divide by 255 so 0xff gives exactly LONG_MAX */
-#define RED(v)   (LONG_MAX/255*REDP(v))   /* red */
-#define GREEN(v) (LONG_MAX/255*GREENP(v)) /* green */
-#define BLUE(v)  (LONG_MAX/255*BLUEP(v)) /* blue */
+/* macros to unpack color table entries to AMI_LONG_MAX ratioed numbers */
+/* unpack to full scale: divide by 255 so 0xff gives exactly AMI_LONG_MAX */
+#define RED(v)   (AMI_LONG_MAX/255*REDP(v))   /* red */
+#define GREEN(v) (AMI_LONG_MAX/255*GREENP(v)) /* green */
+#define BLUE(v)  (AMI_LONG_MAX/255*BLUEP(v)) /* blue */
 
 static const int colormap[] = {
 

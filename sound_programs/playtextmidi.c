@@ -249,16 +249,16 @@ static void compute_times(void)
 
 /*******************************************************************************
 
-Scale velocity from MIDI 0-127 to Ami 0-LONG_MAX
+Scale velocity from MIDI 0-127 to Ami 0-AMI_LONG_MAX
 
 *******************************************************************************/
 
 static ami_long scalevel(int v)
 {
     if (v <= 0) return 0;
-    if (v >= 127) return LONG_MAX;
+    if (v >= 127) return AMI_LONG_MAX;
     /* divide full scale first to avoid 64 bit overflow */
-    return v * (LONG_MAX / 127);
+    return v * (AMI_LONG_MAX / 127);
 }
 
 /*******************************************************************************
@@ -349,7 +349,7 @@ int main(int argc, char **argv)
                 break;
             case 10:
                 /* divide full scale first to avoid 64 bit overflow */
-                ami_pan(dport, t, ch, (e->v - 64) * (LONG_MAX / 64));
+                ami_pan(dport, t, ch, (e->v - 64) * (AMI_LONG_MAX / 64));
                 break;
             case 64: /* sustain — not directly mapped, skip */
                 break;
@@ -365,7 +365,7 @@ int main(int argc, char **argv)
             break;
         case EVT_PITCHBEND:
             /* divide full scale first to avoid 64 bit overflow */
-            ami_pitch(dport, t, ch, (e->v - 8192) * (LONG_MAX / 8192));
+            ami_pitch(dport, t, ch, (e->v - 8192) * (AMI_LONG_MAX / 8192));
             break;
         case EVT_CHPR:
             ami_pressure(dport, t, ch, scalevel(e->v));

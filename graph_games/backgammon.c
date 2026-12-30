@@ -44,7 +44,7 @@ Color helper
 
 *******************************************************************************/
 
-#define CLR(v) ((v) * (LONG_MAX / 255))
+#define CLR(v) ((v) * (AMI_LONG_MAX / 255))
 
 /*******************************************************************************
 
@@ -401,8 +401,8 @@ void show_message(const char *msg)
 void play_sound(int note, int dur)
 {
     if (!sound_enabled) return;
-    ami_noteon(AMI_SYNTH_OUT, 0, 1, note, LONG_MAX);
-    ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+dur, 1, note, LONG_MAX);
+    ami_noteon(AMI_SYNTH_OUT, 0, 1, note, AMI_LONG_MAX);
+    ami_noteoff(AMI_SYNTH_OUT, ami_curtimeout()+dur, 1, note, AMI_LONG_MAX);
 }
 
 #define WAVE_SLIDE 1

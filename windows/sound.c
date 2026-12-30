@@ -115,15 +115,15 @@ static enum { /* debug levels */
 /*
  * Scaling between API values and MIDI values.
  *
- * API values use the full scale of long, 0 to LONG_MAX or -LONG_MAX to
- * LONG_MAX. MIDI values are 7, 13 or 14 bits. MIDISCL(bits) is the power of
+ * API values use the full scale of long, 0 to AMI_LONG_MAX or -AMI_LONG_MAX to
+ * AMI_LONG_MAX. MIDI values are 7, 13 or 14 bits. MIDISCL(bits) is the power of
  * two divisor that reduces a full scale API value to the given number of bits
  * (and, symmetrically, the multiplier that expands a MIDI value to full
  * scale). The API value must be divided by this (divide first), never
  * multiplied up then divided, since value*127 style scaling overflows long
  * (long is 32 bits on mingw/Windows).
  */
-#define MIDISCL(bits) (LONG_MAX/(1L<<(bits))+1)
+#define MIDISCL(bits) (AMI_LONG_MAX/(1L<<(bits))+1)
 
 /*
  * Print unknown midi event codes
@@ -289,7 +289,7 @@ static char             wavres[1] = "";     /* reserved marker: taken, empty */
 static HANDLE           playwavecomplete;   /* wave end event handle */
 static int              wavcnt;             /* count outstanding wave starts */
 
-/* wave output volume by port, 0..LONG_MAX, LONG_MAX full: a property of the
+/* wave output volume by port, 0..AMI_LONG_MAX, AMI_LONG_MAX full: a property of the
    port, held across opens, read by every writer of samples to it */
 static CRITICAL_SECTION vollock;            /* guards wavvol */
 static volatile ami_long wavvol[MAXWAVP];   /* wave output volume by port */
@@ -1425,7 +1425,7 @@ Turns on a single note by note number, 0..127, same as midi note mapping.
 The time specified allows use of a sequencer. If the time is 0, then the note
 is self timed. If the time is past, then the note is dropped. Otherwise, the
 note is scheduled for the future by placing it in a sorted queue.
-The velocity is set as 0 to LONG_MAX.
+The velocity is set as 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -1479,7 +1479,7 @@ Turns off a single note by note number, 0..127, same as midi note mapping.
 The time specified allows use of a sequencer. If the time is 0, then the note
 is self timed. If the time is past, then the note is dropped. Otherwise, the
 note is scheduled for the future by placing it in a sorted queue.
-The velocity is set as 0 to LONG_MAX.
+The velocity is set as 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -1783,7 +1783,7 @@ void ami_portamento(ami_long p, ami_long t, ami_channel c, ami_long b)
 
 Set volume
 
-Sets synthesizer volume, 0 to LONG_MAX.
+Sets synthesizer volume, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -1829,8 +1829,8 @@ void ami_volsynthchan(ami_long p, ami_long t, ami_channel c, ami_long v)
 
 Set left right channel balance
 
-Sets sets the left right channel balance. -LONG_MAX is all left, 0 is center,
-LONG_MAX is all right.
+Sets sets the left right channel balance. -AMI_LONG_MAX is all left, 0 is center,
+AMI_LONG_MAX is all right.
 
 ********************************************************************************/
 
@@ -1878,7 +1878,7 @@ void ami_balance(ami_long p, ami_long t, ami_channel c, ami_long b)
 
 Set portamento time
 
-Sets portamento time, 0 to LONG_MAX.
+Sets portamento time, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -1925,7 +1925,7 @@ void ami_porttime(ami_long p, ami_long t, ami_channel c, ami_long v)
 
 Set vibrato
 
-Sets modulaton value, 0 to LONG_MAX.
+Sets modulaton value, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -1972,8 +1972,8 @@ void ami_vibrato(ami_long p, ami_long t, ami_channel c, ami_long v)
 
 Set left/right pan position
 
-Sets sets the left/right pan position. -LONG_MAX is hard left, 0 is center,
-LONG_MAX is hard right.
+Sets sets the left/right pan position. -AMI_LONG_MAX is hard left, 0 is center,
+AMI_LONG_MAX is hard right.
 
 ********************************************************************************/
 
@@ -2020,7 +2020,7 @@ void ami_pan(ami_long p, ami_long t, ami_channel c, ami_long b)
 
 Set sound timbre
 
-Sets the sound timbre, 0 to LONG_MAX.
+Sets the sound timbre, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2065,7 +2065,7 @@ void ami_timbre(ami_long p, ami_long t, ami_channel c, ami_long tb)
 
 Set sound brightness
 
-Sets the sound brightness, 0 to LONG_MAX.
+Sets the sound brightness, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2110,7 +2110,7 @@ void ami_brightness(ami_long p, ami_long t, ami_channel c, ami_long b)
 
 Set sound reverb
 
-Sets the sound reverb, 0 to LONG_MAX.
+Sets the sound reverb, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2155,7 +2155,7 @@ void ami_reverb(ami_long p, ami_long t, ami_channel c, ami_long r)
 
 Set sound tremulo
 
-Sets the sound tremulo, 0 to LONG_MAX.
+Sets the sound tremulo, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2200,7 +2200,7 @@ void ami_tremulo(ami_long p, ami_long t, ami_channel c, ami_long tr)
 
 Set sound chorus
 
-Sets the sound chorus, 0 to LONG_MAX.
+Sets the sound chorus, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2245,7 +2245,7 @@ void ami_chorus(ami_long p, ami_long t, ami_channel c, ami_long cr)
 
 Set sound celeste
 
-Sets the sound celeste, 0 to LONG_MAX.
+Sets the sound celeste, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2290,7 +2290,7 @@ void ami_celeste(ami_long p, ami_long t, ami_channel c, ami_long ce)
 
 Set sound phaser
 
-Sets the sound phaser, 0 to LONG_MAX.
+Sets the sound phaser, 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -2336,8 +2336,8 @@ void ami_phaser(ami_long p, ami_long t, ami_channel c, ami_long ph)
 Set pitch range
 
 Sets the range of pitch that can be reached by the pitch adjustment. The range
-is from 0 to LONG_MAX, && represents from from 0 to 127 semitones. This means
-that a setting of LONG_MAX means that every note in the midi scale can be reached,
+is from 0 to AMI_LONG_MAX, && represents from from 0 to 127 semitones. This means
+that a setting of AMI_LONG_MAX means that every note in the midi scale can be reached,
 with an accuracy of 128 of the space from C to C#. At this setting, any note
 could be reached with a slide, for example.
 
@@ -2480,7 +2480,7 @@ void ami_poly(ami_long p, ami_long t, ami_channel c)
 
 Aftertouch
 
-Controls aftertouch, 0 to LONG_MAX, on a note.
+Controls aftertouch, 0 to AMI_LONG_MAX, on a note.
 
 ********************************************************************************/
 
@@ -2530,7 +2530,7 @@ void ami_aftertouch(ami_long p, ami_long t, ami_channel c, ami_note n, ami_long 
 
 Channel pressure
 
-Controls channel pressure, 0 to LONG_MAX, on a note.
+Controls channel pressure, 0 to AMI_LONG_MAX, on a note.
 
 ********************************************************************************/
 
@@ -2578,7 +2578,7 @@ void ami_pressure(ami_long p, ami_long t, ami_channel c, ami_long pr)
 
 Set pitch wheel
 
-Sets the pitch wheel value, from 0 to LONG_MAX. This is the amount off the note
+Sets the pitch wheel value, from 0 to AMI_LONG_MAX. This is the amount off the note
 in the channel. The GM standard is to adjust for a whole step up && down, which
 is 4 half steps total. A "half step" is the difference between, say, C && C#.
 
@@ -3014,7 +3014,7 @@ static double wavgain(ami_long p)
     v = wavvol[p-1];
     LeaveCriticalSection(&vollock);
 
-    return ((double)v/LONG_MAX);
+    return ((double)v/AMI_LONG_MAX);
 
 }
 
@@ -3254,7 +3254,7 @@ void ami_playwave(ami_long p, ami_long t, ami_long w)
 
 Adjust waveform volume
 
-Adjusts the volume on waveform playback. The volume value is from 0 to LONG_MAX.
+Adjusts the volume on waveform playback. The volume value is from 0 to AMI_LONG_MAX.
 
 ********************************************************************************/
 
@@ -4446,13 +4446,13 @@ static void parseq(ami_long p, ami_seqptr sp, byte b1, byte b2, byte b3)
                      this a pitch read from a device or file plays back at
                      (near) centre, since the raw value is tiny against full
                      scale. Centring puts the range at -8192..8191, so the
-                     bottom end alone lands one past -LONG_MAX, and is
+                     bottom end alone lands one past -AMI_LONG_MAX, and is
                      clamped: a raw 0 therefore returns as 1, one part in
                      16384 at the extreme of the bend, which is preferable
                      to handing out a value the API does not admit and whose
                      negation would overflow. */
-                  pv = ((ami_long)(p2<<7|p1)-0x2000)*(LONG_MAX/8192+1);
-                  if (pv < -LONG_MAX) pv = -LONG_MAX;
+                  pv = ((ami_long)(p2<<7|p1)-0x2000)*(AMI_LONG_MAX/8192+1);
+                  if (pv < -AMI_LONG_MAX) pv = -AMI_LONG_MAX;
                   sp->vsv = pv; /* set pitch */
                   break;
         case 0xf: /* sysex/meta */
@@ -4742,7 +4742,7 @@ static void ami_init_sound()
     strtim = 0; /* clear start time */
     timhan = 0; /* set no timer active */
     wavcnt = 0; /* clear wave start count */
-    for (i = 0; i < MAXWAVP; i++) wavvol[i] = LONG_MAX; /* ports start at full volume */
+    for (i = 0; i < MAXWAVP; i++) wavvol[i] = AMI_LONG_MAX; /* ports start at full volume */
     InitializeCriticalSection(&vollock);
     for (i = 0; i < MAXMIDP; i++) midouttab[i] = (HMIDIOUT)-1; /* set no midi output ports open */
     for (i = 0; i < MAXMIDP; i++) midinptab[i] = NULL; /* set no midi output ports open */

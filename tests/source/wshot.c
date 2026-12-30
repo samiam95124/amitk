@@ -220,9 +220,9 @@ int main(int argc, char* argv[])
     ami_scrollvertg(stdout, MARGIN, MARGIN, MARGIN+sw, MARGIN+bar, 2);
     ami_scrollhorizg(stdout, MARGIN+sw+GAP, MARGIN+bar+GAP,
                      MARGIN+sw+GAP+bar, MARGIN+bar+GAP+sh, 1);
-    ami_scrollsiz(stdout, 1, LONG_MAX/4);
-    ami_scrollsiz(stdout, 2, LONG_MAX/4);
-    ami_scrollpos(stdout, 2, LONG_MAX/3);
+    ami_scrollsiz(stdout, 1, AMI_LONG_MAX/4);
+    ami_scrollsiz(stdout, 2, AMI_LONG_MAX/4);
+    ami_scrollpos(stdout, 2, AMI_LONG_MAX/3);
     shot("scroll bars, horizontal and vertical");
     killall(2);
 
@@ -232,8 +232,8 @@ int main(int argc, char* argv[])
 
         ami_scrollvertg(stdout, MARGIN+(sw+GAP)*i, MARGIN,
                         MARGIN+(sw+GAP)*i+sw, MARGIN+bar, i+1);
-        ami_scrollsiz(stdout, i+1, LONG_MAX/8*(i+1)*2);
-        ami_scrollpos(stdout, i+1, LONG_MAX/5*(3-i));
+        ami_scrollsiz(stdout, i+1, AMI_LONG_MAX/8*(i+1)*2);
+        ami_scrollpos(stdout, i+1, AMI_LONG_MAX/5*(3-i));
 
     }
     shot("scroll bars at four slider sizes");
@@ -417,7 +417,7 @@ int main(int argc, char* argv[])
     ami_progbarsizg(stdout, &w, &h);
     page(bar, h);
     ami_progbarg(stdout, MARGIN, MARGIN, MARGIN+bar, MARGIN+h, 1);
-    ami_progbarpos(stdout, 1, LONG_MAX/3);
+    ami_progbarpos(stdout, 1, AMI_LONG_MAX/3);
     shot("progress bar");
     killall(1);
 

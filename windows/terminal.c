@@ -602,7 +602,7 @@ static ami_color colrgbnum(ami_long r, ami_long g, ami_long b)
 
     ami_color c;
 
-    switch ((r > LONG_MAX/2) << 2 | (g > LONG_MAX/2) << 1 | (b > LONG_MAX/2)) {
+    switch ((r > AMI_LONG_MAX/2) << 2 | (g > AMI_LONG_MAX/2) << 1 | (b > AMI_LONG_MAX/2)) {
 
         /* rgb */
         /* 000 */ case 0: c = ami_black;   break;
@@ -1367,7 +1367,7 @@ static void iup(void)
 
        } else /* auto mode is off */
         /* check won't overflow */
-        if (sc->cury > -LONG_MAX) sc->cury--; /* set new position */
+        if (sc->cury > -AMI_LONG_MAX) sc->cury--; /* set new position */
     setcur(sc); /* set cursor on screen */
 
 }
@@ -1445,7 +1445,7 @@ static void idown(void)
 
     } else /* auto mode is off */
         /* prevent overflow, but otherwise increment unlimited */
-        if (sc->cury < LONG_MAX) sc->cury++;
+        if (sc->cury < AMI_LONG_MAX) sc->cury++;
     setcur(screens[curupd-1]); /* set cursor on screen */
 
 }
@@ -1488,7 +1488,7 @@ static void ileft(void)
 
       } else /* auto mode is off */
         /* check won't overflow, but otherwise its unlimited */
-        if (sc->curx > -LONG_MAX) sc->curx--; /* update position */
+        if (sc->curx > -AMI_LONG_MAX) sc->curx--; /* update position */
     setcur(screens[curupd-1]); /* set cursor on screen */
 
 }
@@ -1528,7 +1528,7 @@ static void iright(void)
 
     } else /* auto mode is off */
         /* check won't overflow, but otherwise its unlimited */
-        if (sc->curx < LONG_MAX) sc->curx++; /* update position */
+        if (sc->curx < AMI_LONG_MAX) sc->curx++; /* update position */
     setcur(sc); /* set cursor on screen */
 
 }
@@ -1793,10 +1793,10 @@ void fcolorc_ivf(FILE* f, ami_long r, ami_long g, ami_long b)
     /* A component above a quarter of the range is present, and gives the
        hue; a color with none above three quarters is dim, a blend toward
        black, and shows at half intensity. A dim white is a grey. */
-    hue = (r > LONG_MAX/4) << 2 | (g > LONG_MAX/4) << 1 | (b > LONG_MAX/4);
+    hue = (r > AMI_LONG_MAX/4) << 2 | (g > AMI_LONG_MAX/4) << 1 | (b > AMI_LONG_MAX/4);
     m = r > g ? r : g;
     if (b > m) m = b;
-    dim = m < LONG_MAX/4*3;
+    dim = m < AMI_LONG_MAX/4*3;
     fcolor_ivf(f, hues[hue]); /* the primary, clearing grey and dim */
     if (dim && hue == 7) screens[curupd-1]->fgrey = 1; /* a grey */
     else if (dim && hue) screens[curupd-1]->fhalf = 1; /* a dim color */

@@ -930,8 +930,8 @@ Find latitude
 Finds the latitude of the host. Returns the latitude as a ratioed integer:
 
 0           Equator
-LONG_MAX     North pole
--LONG_MAX    South pole
+AMI_LONG_MAX     North pole
+-AMI_LONG_MAX    South pole
 
 This means each increment equals 0.0000000419 degrees or about 0.00465 meters
 (approximate because it is an angular measurement on an elipsiod).
@@ -963,8 +963,8 @@ Find longitude
 Finds the longitude of the host. Returns the longitude as a ratioed integer:
 
 0           The prime meridian (Greenwitch)
-LONG_MAX     The prime meridian eastward around the world
--LONG_MAX    The prime meridian westward around the world
+AMI_LONG_MAX     The prime meridian eastward around the world
+-AMI_LONG_MAX    The prime meridian westward around the world
 
 This means that each increment equals 0.0000000838 degrees or about 0.00933
 meters (approximate because it is an angular measurement on an elipsoid).
@@ -992,8 +992,8 @@ Find altitude
 Finds the altitude of the host. Returns the altitude as a ratioed integer:
 
 0           MSL
-LONG_MAX     100km high
--LONG_MAX    100km depth
+AMI_LONG_MAX     100km high
+-AMI_LONG_MAX    100km depth
 
 This means that each increment is 0.0000465 meters. MSL is determined by WGS84
 (World Geodetic System of 1984), which estalishes an ideal elipsoid as an

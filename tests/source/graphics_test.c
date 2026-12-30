@@ -411,7 +411,7 @@ static enum { /* debug levels */
 #define COLSQR 20 /* size of color square */
 #define OFF    FALSE
 #define ON     TRUE
-#define DEGREE (LONG_MAX/360)
+#define DEGREE (AMI_LONG_MAX/360)
 #define SECOND 10000 /* one second elapsed time */
 
 typedef enum {
@@ -1079,10 +1079,10 @@ static void graphtest(int lw) /* line width */
     ami_rrect(stdout, x, y, x+xfigsiz-1, y+yfigsiz-1, 20, 20);
     ami_fcolor(stdout, ami_magenta);
     x = x+xfigsiz+xspace;
-    ami_arc(stdout, x, y, x+xfigsiz-1, y+yfigsiz-1, 0, LONG_MAX/4);
+    ami_arc(stdout, x, y, x+xfigsiz-1, y+yfigsiz-1, 0, AMI_LONG_MAX/4);
     ami_fcolor(stdout, ami_green);
     ami_farc(stdout, x, y, x+xfigsiz-1, y+xfigsiz-1,
-                          LONG_MAX/2, LONG_MAX/2+LONG_MAX/4);
+                          AMI_LONG_MAX/2, AMI_LONG_MAX/2+AMI_LONG_MAX/4);
     y = y+yfigsiz+yspace;
     x = xspace/2;
 
@@ -1100,7 +1100,7 @@ static void graphtest(int lw) /* line width */
     ami_fellipse(stdout, x, y, x+xfigsiz-1, y+yfigsiz-1);
     x = x+xfigsiz+xspace;
     ami_fcolor(stdout, ami_blue);
-    ami_fchord(stdout, x, y, x+xfigsiz-1, y+yfigsiz-1, 0, LONG_MAX/2);
+    ami_fchord(stdout, x, y, x+xfigsiz-1, y+yfigsiz-1, 0, AMI_LONG_MAX/2);
     y = y+xfigsiz+xspace;
 
     /* third row of figures (lines) */
@@ -1373,8 +1373,8 @@ static void arcspeed(int w, int t, ami_long* s)
 
         do {
 
-            sa = randn(LONG_MAX);
-            ea = randn(LONG_MAX);
+            sa = randn(AMI_LONG_MAX);
+            ea = randn(AMI_LONG_MAX);
 
         } while (ea <= sa);
         ami_fcolor(stdout, randr(ami_red, ami_magenta));
@@ -1406,8 +1406,8 @@ static void farcspeed(int w, int t, ami_long* s)
 
         do {
 
-            sa = randn(LONG_MAX);
-            ea = randn(LONG_MAX);
+            sa = randn(AMI_LONG_MAX);
+            ea = randn(AMI_LONG_MAX);
 
         } while (ea <= sa);
         ami_fcolor(stdout, randr(ami_red, ami_magenta));
@@ -1439,8 +1439,8 @@ static void fchordspeed(int w, int t, ami_long* s)
 
         do {
 
-            sa = randn(LONG_MAX);
-            ea = randn(LONG_MAX);
+            sa = randn(AMI_LONG_MAX);
+            ea = randn(AMI_LONG_MAX);
 
         } while (ea <= sa);
         ami_fcolor(stdout, randr(ami_red, ami_magenta));
@@ -2291,15 +2291,15 @@ int main(int argc, char* argv[])
             ami_fcolorg(stdout, r, g, b);
             ami_frect(stdout, x, y, x+COLSQR-1, y+COLSQR-1);
             x = x+COLSQR;
-            if (r <= LONG_MAX-LONG_MAX/COLDIV) r = r+LONG_MAX/COLDIV;
+            if (r <= AMI_LONG_MAX-AMI_LONG_MAX/COLDIV) r = r+AMI_LONG_MAX/COLDIV;
             else {
 
                 r = 0;
-                if (g <= LONG_MAX-LONG_MAX/COLDIV) g = g+LONG_MAX/COLDIV;
+                if (g <= AMI_LONG_MAX-AMI_LONG_MAX/COLDIV) g = g+AMI_LONG_MAX/COLDIV;
                 else {
 
                     g = 0;
-                    if (b <= LONG_MAX-LONG_MAX/COLDIV) b = b+LONG_MAX/COLDIV;
+                    if (b <= AMI_LONG_MAX-AMI_LONG_MAX/COLDIV) b = b+AMI_LONG_MAX/COLDIV;
                     else b = 0;
 
                 }
@@ -2323,7 +2323,7 @@ int main(int argc, char* argv[])
     x = 1; /* set 2st collumn */
     while (x < ami_maxxg(stdout)) {
 
-        ami_fcolorg(stdout, LONG_MAX/ami_maxxg(stdout)*x, 0, 0);
+        ami_fcolorg(stdout, AMI_LONG_MAX/ami_maxxg(stdout)*x, 0, 0);
         ami_line(stdout, x, 1, x, ami_maxyg(stdout));
         x = x+1;
 
@@ -2342,7 +2342,7 @@ int main(int argc, char* argv[])
     x = 1; /* set 2st collumn */
     while (x < ami_maxxg(stdout)) {
 
-        ami_fcolorg(stdout, 0, LONG_MAX/ami_maxxg(stdout)*x, 0);
+        ami_fcolorg(stdout, 0, AMI_LONG_MAX/ami_maxxg(stdout)*x, 0);
         ami_line(stdout, x, 1, x, ami_maxyg(stdout));
         x = x+1;
 
@@ -2361,7 +2361,7 @@ int main(int argc, char* argv[])
     x = 1; /* set 2st collumn */
     while (x < ami_maxxg(stdout)) {
 
-        ami_fcolorg(stdout, 0, 0, LONG_MAX/ami_maxxg(stdout)*x);
+        ami_fcolorg(stdout, 0, 0, AMI_LONG_MAX/ami_maxxg(stdout)*x);
         ami_line(stdout, x, 1, x, ami_maxyg(stdout));
         x = x+1;
 
@@ -2793,13 +2793,13 @@ int main(int argc, char* argv[])
         while (i < ami_maxxg(stdout)/2 && i < (ami_maxyg(stdout)-ami_chrsizy(stdout))/2) {
 
             a = 0;
-            while (a <= LONG_MAX-LONG_MAX/10) {
+            while (a <= AMI_LONG_MAX-AMI_LONG_MAX/10) {
 
                 ami_fcolor(stdout, c);
                 ami_linewidth(stdout, w);
                 ami_arc(stdout, i, i, ami_maxxg(stdout)-i,
-                       ami_maxyg(stdout)-ami_chrsizy(stdout)-i, a, a+LONG_MAX/10);
-                a = a+LONG_MAX/5;
+                       ami_maxyg(stdout)-ami_chrsizy(stdout)-i, a, a+AMI_LONG_MAX/10);
+                a = a+AMI_LONG_MAX/5;
                 if (c < ami_magenta) c++; else c = ami_black;
                 if (c == ami_white) c++;
 
@@ -2830,7 +2830,7 @@ int main(int argc, char* argv[])
         y = ami_curyg(stdout);
         c = ami_black;
         aa = 0;
-        ab = LONG_MAX / 360*90;
+        ab = AMI_LONG_MAX / 360*90;
         while (y+l*2 < ami_maxyg(stdout)-yspace) {
 
             while (x+l*2 < ami_maxxg(stdout)-xspace) {
@@ -2951,11 +2951,11 @@ int main(int argc, char* argv[])
     x = x-x % 10;
     y = ami_maxyg(stdout)-ami_chrsizy(stdout)-10;
     y = y-y % 10;
-    while (a <= LONG_MAX-LONG_MAX/10) {
+    while (a <= AMI_LONG_MAX-AMI_LONG_MAX/10) {
 
         ami_fcolor(stdout, c);
-        ami_farc(stdout, 10, 10, x, y, a, a+LONG_MAX/10);
-        a = a+LONG_MAX / 5;
+        ami_farc(stdout, 10, 10, x, y, a, a+AMI_LONG_MAX/10);
+        a = a+AMI_LONG_MAX / 5;
         if (c < ami_magenta) c++; else c = ami_black;
         if (c == ami_white) c++;
 
@@ -2976,7 +2976,7 @@ int main(int argc, char* argv[])
     y = yspace;
     c = ami_black;
     aa = 0;
-    ab = LONG_MAX / 360*90;
+    ab = AMI_LONG_MAX / 360*90;
     while (y+l*2 < ami_maxyg(stdout)-yspace) {
 
         while (x+l*2 < ami_maxxg(stdout)-xspace) {
@@ -3079,11 +3079,11 @@ int main(int argc, char* argv[])
     x = x-x%10;
     y = ami_maxyg(stdout)-ami_chrsizy(stdout)-10;
     y = y-y%10;
-    while (a <= LONG_MAX-LONG_MAX/i) {
+    while (a <= AMI_LONG_MAX-AMI_LONG_MAX/i) {
 
         ami_fcolor(stdout, c);
-        ami_fchord(stdout, 10, 10, x, y, a, a+LONG_MAX/i);
-        a = a+LONG_MAX/(i/2);
+        ami_fchord(stdout, 10, 10, x, y, a, a+AMI_LONG_MAX/i);
+        a = a+AMI_LONG_MAX/(i/2);
         if (c < ami_magenta) c++; else c = ami_black;
         if (c == ami_white) c++;
 
@@ -3103,7 +3103,7 @@ int main(int argc, char* argv[])
     y = yspace;
     c = ami_black;
     aa = 0;
-    ab = LONG_MAX/360*90;
+    ab = AMI_LONG_MAX/360*90;
     while (y+l*2 < ami_maxyg(stdout)-yspace) {
 
         while (x+l*2 < ami_maxxg(stdout)-xspace) {
@@ -3615,7 +3615,7 @@ int main(int argc, char* argv[])
         rectcord(a, l, &tx1, &ty1);
         /* Rotate text so it reads OUTWARD along the radial. ami_path uses
            the same compass convention as rectcord (0 = north, 90 = east),
-           ratioed to LONG_MAX = 360°. */
+           ratioed to AMI_LONG_MAX = 360°. */
         ami_path(stdout, a*DEGREE);
         /* Shift origin perpendicular to the drawing direction by half the
            character height, so the radial passes through the vertical
@@ -3630,7 +3630,7 @@ int main(int argc, char* argv[])
         a = a+10;
 
     }
-    ami_path(stdout, LONG_MAX/4); /* restore default (90° / east-reading) */
+    ami_path(stdout, AMI_LONG_MAX/4); /* restore default (90° / east-reading) */
     binvis();
     prtcen(ami_maxy(stdout), "Polar text lines");
     waitnext();

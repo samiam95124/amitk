@@ -1365,8 +1365,8 @@ static void fcolor8(int r, int g, int b)
 
 {
 
-    (*fcolorc_down)(stdout, (ami_long)r*(LONG_MAX/255), (ami_long)g*(LONG_MAX/255),
-                    (ami_long)b*(LONG_MAX/255));
+    (*fcolorc_down)(stdout, (ami_long)r*(AMI_LONG_MAX/255), (ami_long)g*(AMI_LONG_MAX/255),
+                    (ami_long)b*(AMI_LONG_MAX/255));
 
 }
 
@@ -1374,8 +1374,8 @@ static void bcolor8(int r, int g, int b)
 
 {
 
-    (*bcolorc_down)(stdout, (ami_long)r*(LONG_MAX/255), (ami_long)g*(LONG_MAX/255),
-                    (ami_long)b*(LONG_MAX/255));
+    (*bcolorc_down)(stdout, (ami_long)r*(AMI_LONG_MAX/255), (ami_long)g*(AMI_LONG_MAX/255),
+                    (ami_long)b*(AMI_LONG_MAX/255));
 
 }
 

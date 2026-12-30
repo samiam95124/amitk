@@ -13,7 +13,7 @@ static void prttimdat(ami_long t)
 
 {
 
-    if (t == -LONG_MAX) printf("********** ******** ");
+    if (t == -AMI_LONG_MAX) printf("********** ******** ");
     else {
 
         ami_writedate(stdout, ami_local(t));

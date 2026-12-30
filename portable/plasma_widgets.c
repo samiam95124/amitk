@@ -124,13 +124,13 @@ static enum { /* debug levels */
 #define GREENP(v) (v >> 8 & 0xff)
 #define BLUEP(v)  (v & 0xff)
 
-/* macros to unpack color table entries to LONG_MAX ratioed numbers */
+/* macros to unpack color table entries to AMI_LONG_MAX ratioed numbers */
 /* Unpack a byte color component to the API full scale. Dividing by 255,
-   not 256, so a component of 0xff gives exactly LONG_MAX: the divide is
+   not 256, so a component of 0xff gives exactly AMI_LONG_MAX: the divide is
    first, so the multiply cannot overflow */
-#define RED(v)   (LONG_MAX/255*REDP(v))   /* red */
-#define GREEN(v) (LONG_MAX/255*GREENP(v)) /* green */
-#define BLUE(v)  (LONG_MAX/255*BLUEP(v)) /* blue */
+#define RED(v)   (AMI_LONG_MAX/255*REDP(v))   /* red */
+#define GREEN(v) (AMI_LONG_MAX/255*GREENP(v)) /* green */
+#define BLUE(v)  (AMI_LONG_MAX/255*BLUEP(v)) /* blue */
 
 /* default values for color table. Note these can be overridden.
  * To increase or decrease luminescence, add or subtract a BW() value from
@@ -353,8 +353,8 @@ typedef struct wigrec {
     /** last pressed state */                 ami_long  lpressed;
     /** the current on/off state */           ami_long  select;
     /** face text */                          char*     face;
-    /** scrollbar size in LONG_MAX ratio */   ami_long  sclsiz;
-    /** scrollbar position in LONG_MAX ratio */ ami_long    sclpos;
+    /** scrollbar size in AMI_LONG_MAX ratio */   ami_long  sclsiz;
+    /** scrollbar position in AMI_LONG_MAX ratio */ ami_long    sclpos;
     /** mouse tracking in widget */           ami_long  mpx, mpy;
     /** last mouse position */                ami_long  lmpx, lmpy;
     /** text cursor */                        ami_long  curs;
@@ -1029,8 +1029,8 @@ static void wiginit(void* vwg)
     wp->lmpx = 0;
     wp->lmpy = 0;
     wp->num = FALSE; /* set any character entry */
-    wp->lbnd = -LONG_MAX; /* set low bound */
-    wp->ubnd = LONG_MAX; /* set high bound */
+    wp->lbnd = -AMI_LONG_MAX; /* set low bound */
+    wp->ubnd = AMI_LONG_MAX; /* set high bound */
     wp->cw = NULL; /* clear children */
     wp->cw2 = NULL;
     wp->pw = NULL; /* clear parent */
@@ -1223,7 +1223,7 @@ static ami_long digits(
 
     p = 1; /* set first power */
     c = 1; /* set initial count (at least one digit) */
-    while (p < LONG_MAX/10 && p < v) { /* will not overflow */
+    while (p < AMI_LONG_MAX/10 && p < v) { /* will not overflow */
 
         p *= 10; /* advance power */
         c++; /* count digits */
@@ -1309,7 +1309,7 @@ static void widget(
        the tab walk passes over them */
     wp->head.tabstop = typ != wtbackground && typ != wtgroup && typ != wtprogbar &&
                   typ != wtscrollvert && typ != wtscrollhoriz;
-    wp->sclsiz = LONG_MAX/10; /* set default size scrollbar */
+    wp->sclsiz = AMI_LONG_MAX/10; /* set default size scrollbar */
     /* Implicit Z ordering: a component goes behind the controls of its
        window. It is not sent to the back, which would bury a group made
        inside a group; instead the sibling controls are raised over it in
@@ -1812,11 +1812,11 @@ static void scrollvert_draw(
     /* find net total slider space */
     totsizp = ami_maxyg(wg->head.wf)-ENDSPACE-ENDSPACE;
     /* find size of slider in pixels */
-    sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+    sclsizp = round((double)totsizp*wg->sclsiz/AMI_LONG_MAX);
     /* find remaining size after slider */
     remsizp = totsizp-sclsizp;
     /* find position of top of slider in pixels offset */
-    sclposp = round((double)remsizp*wg->sclpos/LONG_MAX);
+    sclposp = round((double)remsizp*wg->sclpos/AMI_LONG_MAX);
     /* find bottom of slider in pixels offset */
     botposp = sclposp+sclsizp-1;
     /* set status of mouse inside the bar */
@@ -1832,7 +1832,7 @@ static void scrollvert_draw(
         if (y) { /* not a null move */
 
             /* find new ratioed position */
-            sclpos = y >= remsizp? LONG_MAX: LONG_MAX/remsizp*y;
+            sclpos = y >= remsizp? AMI_LONG_MAX: AMI_LONG_MAX/remsizp*y;
             /* send event back to parent window */
             er.etype = ami_etsclpos; /* set scroll position event */
             er.sclpid = wg->head.id; /* set id */
@@ -1889,7 +1889,7 @@ static void scrollvert_event(
         /* find net total slider space */
         totsizp = ami_maxyg(wg->head.wf)-ENDSPACE-ENDSPACE;
         /* find size of slider in pixels */
-        sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+        sclsizp = round((double)totsizp*wg->sclsiz/AMI_LONG_MAX);
         /* find remaining size after slider */
         remsizp = totsizp-sclsizp;
         /* find new top for click */
@@ -1898,7 +1898,7 @@ static void scrollvert_event(
         else if (y+sclsizp > ami_maxyg(wg->head.wf)-ENDSPACE)
             y = ami_maxyg(wg->head.wf)-sclsizp-ENDSPACE;
         /* find new ratioed position */
-        sclpos = y-ENDSPACE >= remsizp? LONG_MAX: LONG_MAX/remsizp*(y-ENDSPACE);
+        sclpos = y-ENDSPACE >= remsizp? AMI_LONG_MAX: AMI_LONG_MAX/remsizp*(y-ENDSPACE);
         /* send event back to parent window */
         er.etype = ami_etsclpos; /* set scroll position event */
         er.sclpid = wg->head.id; /* set id */
@@ -1958,11 +1958,11 @@ static void scrollhoriz_draw(
     /* find net total slider space */
     totsizp = ami_maxxg(wg->head.wf)-ENDSPACE-ENDSPACE;
     /* find size of slider in pixels */
-    sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+    sclsizp = round((double)totsizp*wg->sclsiz/AMI_LONG_MAX);
     /* find remaining size after slider */
     remsizp = totsizp-sclsizp;
     /* find position of top of slider in pixels offset */
-    sclposp = round((double)remsizp*wg->sclpos/LONG_MAX);
+    sclposp = round((double)remsizp*wg->sclpos/AMI_LONG_MAX);
     /* find bottom of slider in pixels offset */
     botposp = sclposp+sclsizp-1;
     /* set status of mouse inside the bar */
@@ -1977,7 +1977,7 @@ static void scrollhoriz_draw(
         if (x < 0) x = 0; /* limit to zero */
         if (x > remsizp) x = remsizp; /* limit to max */
         /* find new ratioed position */
-        sclpos = x >= remsizp? LONG_MAX: LONG_MAX/remsizp*x;
+        sclpos = x >= remsizp? AMI_LONG_MAX: AMI_LONG_MAX/remsizp*x;
         /* send event back to parent window */
         er.etype = ami_etsclpos; /* set scroll position event */
         er.sclpid = wg->head.id; /* set id */
@@ -2031,7 +2031,7 @@ static void scrollhoriz_event(
         wg->pressed = TRUE; /* set is pressed */
         totsizp = ami_maxxg(wg->head.wf)-ENDSPACE-ENDSPACE; /* find net total slider space */
         /* find size of slider in pixels */
-        sclsizp = round((double)totsizp*wg->sclsiz/LONG_MAX);
+        sclsizp = round((double)totsizp*wg->sclsiz/AMI_LONG_MAX);
         /* find remaining size after slider */
         remsizp = totsizp-sclsizp;
         /* find new top for click */
@@ -2040,7 +2040,7 @@ static void scrollhoriz_event(
         else if (x+sclsizp > ami_maxxg(wg->head.wf)-ENDSPACE)
             x = ami_maxxg(wg->head.wf)-sclsizp-ENDSPACE;
         /* find new ratioed position */
-        sclpos = x-ENDSPACE >= remsizp? LONG_MAX: LONG_MAX/remsizp*(x-ENDSPACE);
+        sclpos = x-ENDSPACE >= remsizp? AMI_LONG_MAX: AMI_LONG_MAX/remsizp*(x-ENDSPACE);
         /* send event back to parent window */
         er.etype = ami_etsclpos; /* set scroll position event */
         er.sclpid = wg->head.id; /* set id */
@@ -2691,7 +2691,7 @@ static void progbar_draw(
     fcolort(wg->head.wf, th_proginaedg);
     ami_rrect(wg->head.wf, 2, 2, ami_maxxg(wg->head.wf)-1, ami_maxyg(wg->head.wf)-1, 4, 4);
     /* find right side of prog bar */
-    pbpp = round((double)wg->ppos*ami_maxxg(wg->head.wf)/LONG_MAX);
+    pbpp = round((double)wg->ppos*ami_maxxg(wg->head.wf)/AMI_LONG_MAX);
     /* now draw active */
     fcolort(wg->head.wf, th_progactcen);
     ami_linewidth(wg->head.wf, 2);
@@ -3318,7 +3318,7 @@ static void slidehoriz_draw(
     sldsizp = ami_chrsizy(wg->head.wf)*1.0; /* find slider size in pixels */
     margin = sldsizp*0.5+ENDSPACE; /* set edge margins */
     trksizp = ami_maxxg(wg->head.wf)-margin*2; /* set track width */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/AMI_LONG_MAX);
 
     /* set status of mouse inside the slider */
     insld = wg->mpx >= sldposp-margin && wg->mpx <= sldposp+margin;
@@ -3332,7 +3332,7 @@ static void slidehoriz_draw(
         else if (x+sldsizp > ami_maxxg(wg->head.wf)-margin)
             x = ami_maxxg(wg->head.wf)-margin;
         /* find new ratioed position */
-        sldpos = x-margin >= trksizp? LONG_MAX: LONG_MAX/trksizp*(x-margin);
+        sldpos = x-margin >= trksizp? AMI_LONG_MAX: AMI_LONG_MAX/trksizp*(x-margin);
         wg->sclpos = sldpos; /* place to widget data */
         /* send event back to parent window */
         er.etype = ami_etsldpos; /* set scroll position event */
@@ -3348,7 +3348,7 @@ static void slidehoriz_draw(
         if (x < 0) x = 0; /* limit to zero */
         if (x > trksizp) x = trksizp; /* limit to max */
         /* find new ratioed position */
-        sldpos = x >= trksizp? LONG_MAX: LONG_MAX/trksizp*x;
+        sldpos = x >= trksizp? AMI_LONG_MAX: AMI_LONG_MAX/trksizp*x;
         wg->sclpos = sldpos; /* place to widget data */
         /* send event back to parent window */
         er.etype = ami_etsldpos; /* set scroll position event */
@@ -3360,7 +3360,7 @@ static void slidehoriz_draw(
     } else if (!wg->pressed) wg->grab = FALSE;
 
     /* recalculate for any slide movements */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/AMI_LONG_MAX);
 
     /* color the background */
     ami_fcolor(wg->head.wf, ami_white);
@@ -3493,7 +3493,7 @@ static void slidevert_draw(
        defines it. Qt counts a vertical slider the other way, up from the
        foot, but the position a program is handed cannot depend on which
        desktop it happens to be running under. */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/AMI_LONG_MAX);
 
     /* set status of mouse inside the slider */
     insld = wg->mpy >= sldposp-margin && wg->mpy <= sldposp+margin;
@@ -3507,7 +3507,7 @@ static void slidevert_draw(
         else if (y+sldsizp > ami_maxyg(wg->head.wf)-margin)
             y = ami_maxyg(wg->head.wf)-margin;
         /* find new ratioed position */
-        sldpos = y-margin >= trksizp? LONG_MAX: LONG_MAX/trksizp*(y-margin);
+        sldpos = y-margin >= trksizp? AMI_LONG_MAX: AMI_LONG_MAX/trksizp*(y-margin);
         wg->sclpos = sldpos; /* place to widget data */
         /* send event back to parent window */
         er.etype = ami_etsldpos; /* set scroll position event */
@@ -3523,7 +3523,7 @@ static void slidevert_draw(
         if (y < 0) y = 0; /* limit to zero */
         if (y > trksizp) y = trksizp; /* limit to max */
         /* find new ratioed position */
-        sldpos = y >= trksizp? LONG_MAX: LONG_MAX/trksizp*y;
+        sldpos = y >= trksizp? AMI_LONG_MAX: AMI_LONG_MAX/trksizp*y;
         wg->sclpos = sldpos; /* place to widget data */
         /* send event back to parent window */
         er.etype = ami_etsldpos; /* set scroll position event */
@@ -3535,7 +3535,7 @@ static void slidevert_draw(
     } else if (!wg->pressed) wg->grab = FALSE;
 
     /* recalculate for any slide movements */
-    sldposp = margin+round((double)trksizp*wg->sclpos/LONG_MAX);
+    sldposp = margin+round((double)trksizp*wg->sclpos/AMI_LONG_MAX);
 
     /* color the background */
     ami_fcolor(wg->head.wf, ami_white);
@@ -3820,7 +3820,7 @@ static void tabbar_draw(
         if (wg->tor == ami_toleft)
             ami_path(wg->head.wf, 0); /* set vertical upwards text */
         else /* right */
-            ami_path(wg->head.wf, LONG_MAX/2); /* set vertical downwards text */
+            ami_path(wg->head.wf, AMI_LONG_MAX/2); /* set vertical downwards text */
         while (sp && ami_curyg(wg->head.wf) >= 1) {
 
             if (sc == wg->ss || sc == wg->sh) { /* draw select/hover */
@@ -3902,7 +3902,7 @@ static void tabbar_draw(
             sc++; /* count */
 
         }
-        ami_path(wg->head.wf, LONG_MAX/4); /* set normal text */
+        ami_path(wg->head.wf, AMI_LONG_MAX/4); /* set normal text */
 
     }
 

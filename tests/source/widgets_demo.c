@@ -389,7 +389,7 @@ static void place(void)
 
         ami_scrollhorizg(stdout, x, y, x+colwid(), y+h, wiscrollh);
         made[wiscrollh] = TRUE;
-        ami_scrollsiz(stdout, wiscrollh, LONG_MAX/4);
+        ami_scrollsiz(stdout, wiscrollh, AMI_LONG_MAX/4);
 
     }
 
@@ -412,7 +412,7 @@ static void place(void)
 
             ami_scrollvertg(stdout, x, y, x+sw, y+vh, wiscrollv);
             made[wiscrollv] = TRUE;
-            ami_scrollsiz(stdout, wiscrollv, LONG_MAX/4);
+            ami_scrollsiz(stdout, wiscrollv, AMI_LONG_MAX/4);
             ami_slidevertg(stdout, x+sw+GAP*4, y, x+sw+GAP*4+w, y+vh, 10,
                            wislidev);
             made[wislidev] = TRUE;
@@ -684,46 +684,46 @@ int main(void)
                 ami_scrollpos(stdout, er.sclpid, er.sclpos);
                 status("scroll bar %s dragged to %lld%%",
                        er.sclpid == wiscrollv? "vertical": "horizontal",
-                       AMI_LONG_CAST(er.sclpos/(LONG_MAX/100)));
+                       AMI_LONG_CAST(er.sclpos/(AMI_LONG_MAX/100)));
                 break;
 
             case ami_etsclull: case ami_etsclulp:
                 { ami_long id = er.etype == ami_etsclull? er.sclulid: er.sclupid;
                   ami_long* p = id == wiscrollv? &scrollv: &scrollh;
-                  ami_long step = er.etype == ami_etsclull? LONG_MAX/50:
-                                                        LONG_MAX/8;
+                  ami_long step = er.etype == ami_etsclull? AMI_LONG_MAX/50:
+                                                        AMI_LONG_MAX/8;
                   *p = *p > step? *p-step: 0;
                   ami_scrollpos(stdout, id, *p);
                   status("scroll %s up/left, now %lld%%",
                          er.etype == ami_etsclull? "line": "page",
-                         AMI_LONG_CAST(*p/(LONG_MAX/100))); }
+                         AMI_LONG_CAST(*p/(AMI_LONG_MAX/100))); }
                 break;
 
             case ami_etscldrl: case ami_etscldrp:
                 { ami_long id = er.etype == ami_etscldrl? er.scldrid: er.scldpid;
                   ami_long* p = id == wiscrollv? &scrollv: &scrollh;
-                  ami_long step = er.etype == ami_etscldrl? LONG_MAX/50:
-                                                        LONG_MAX/8;
-                  *p = *p < LONG_MAX-step? *p+step: LONG_MAX;
+                  ami_long step = er.etype == ami_etscldrl? AMI_LONG_MAX/50:
+                                                        AMI_LONG_MAX/8;
+                  *p = *p < AMI_LONG_MAX-step? *p+step: AMI_LONG_MAX;
                   ami_scrollpos(stdout, id, *p);
                   status("scroll %s down/right, now %lld%%",
                          er.etype == ami_etscldrl? "line": "page",
-                         AMI_LONG_CAST(*p/(LONG_MAX/100))); }
+                         AMI_LONG_CAST(*p/(AMI_LONG_MAX/100))); }
                 break;
 
             /* ------------------------- sliders: they have moved themselves */
             case ami_etsldpos:
                 status("slider %s at %lld%%",
                        er.sldpid == wislidev? "vertical": "horizontal",
-                       AMI_LONG_CAST(er.sldpos/(LONG_MAX/100)));
+                       AMI_LONG_CAST(er.sldpos/(AMI_LONG_MAX/100)));
                 break;
 
             /* ------------------------------ the progress bar walks itself */
             case ami_ettim:
                 if (er.timnum == PROGTIM) {
 
-                    progpos += LONG_MAX/50;
-                    if (progpos < 0 || progpos > LONG_MAX-LONG_MAX/50)
+                    progpos += AMI_LONG_MAX/50;
+                    if (progpos < 0 || progpos > AMI_LONG_MAX-AMI_LONG_MAX/50)
                         progpos = 0;
                     ami_progbarpos(stdout, wiprog, progpos);
 

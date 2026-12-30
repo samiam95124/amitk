@@ -104,7 +104,7 @@ as needed should be used. Steps will be more apparent on larger balls.
 
 /* subtract from level without allowing negative */
 
-int level(int c, int steps, int shad, int i)
+ami_long level(ami_long c, int steps, ami_long shad, int i)
 
 {
 
@@ -115,17 +115,18 @@ int level(int c, int steps, int shad, int i)
 
 }
 
-void drawsball(int x, int y, int size, int o, int steps, int r, int g, int b)
+void drawsball(int x, int y, int size, int o, int steps, ami_long r, ami_long g,
+               ami_long b)
 
 {
 
     int   i;
     int   k, q;
     float offs;
-    int   shad;
+    ami_long shad;
 
     offs = o*(size/2)/100; /* find offset from percentage */
-    shad = LONG_MAX/2/steps; /* find shading steps */
+    shad = AMI_LONG_MAX/2/steps; /* find shading steps */
     for (i = 1; i <= steps; i++) {
 
         ami_fcolorg(stdout, level(r, steps, shad, i), level(g, steps, shad, i),
@@ -144,7 +145,7 @@ ami_long redv(ami_color c)
 
     ami_long cv;
 
-    if (c == ami_red || c == ami_magenta || c == ami_yellow) cv = LONG_MAX;
+    if (c == ami_red || c == ami_magenta || c == ami_yellow) cv = AMI_LONG_MAX;
     else cv = 0;
 
     return (cv);
@@ -157,7 +158,7 @@ ami_long greenv(ami_color c)
 
     ami_long cv;
 
-    if (c == ami_green || c == ami_yellow || c == ami_cyan) cv = LONG_MAX;
+    if (c == ami_green || c == ami_yellow || c == ami_cyan) cv = AMI_LONG_MAX;
     else cv = 0;
 
     return (cv);
@@ -170,7 +171,7 @@ ami_long bluev(ami_color c)
 
     ami_long cv;
 
-    if (c == ami_blue || c == ami_cyan || c == ami_magenta) cv = LONG_MAX;
+    if (c == ami_blue || c == ami_cyan || c == ami_magenta) cv = AMI_LONG_MAX;
     else cv = 0;
 
     return (cv);
