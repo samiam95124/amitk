@@ -53,24 +53,34 @@ rem Determine if needed programs exist. The only fatal one is gcc, because we
 rem need that to compile Petit-Ami. The rest will impact the running of various
 rem test and build scripts.
 rem
+rem g++ builds the C++ bindings and programs of the default make target. bash
+rem runs the regression script, which bin\regress.bat hands over to, and cmp
+rem is what that script compares with.
+rem
 set missingtools=
-for %%t in (grep diff sed rm cp mv ls tar make ar) do (
+set nodiffutils=0
+for %%t in (grep diff cmp sed rm cp mv ls tar make ar g++ bash) do (
 
     where /q %%t || (
 
         echo *** No %%t was found
-        rem diff, and the cmp the regression tests compare with, come in a
-        rem package neither the MSYS2 base install nor the MinGW toolchain has
-        if "%%t" == "diff" (
-
-            echo     diff comes in the MSYS2 package diffutils, which may not be
-            echo     installed: try pacman -S diffutils
-            echo     Or the MSYS2 usr\bin directory may not be on the path.
-
-        )
+        if "%%t" == "diff" set nodiffutils=1
+        if "%%t" == "cmp" set nodiffutils=1
         set missingtools=!missingtools! %%t
 
     )
+
+)
+
+rem
+rem diff and cmp come in a package neither the MSYS2 base install nor the
+rem MinGW toolchain has
+rem
+if "%nodiffutils%" == "1" (
+
+    echo     diff and cmp come in the MSYS2 package diffutils, which may not be
+    echo     installed: try pacman -S diffutils
+    echo     Or the MSYS2 usr\bin directory may not be on the path.
 
 )
 
@@ -83,13 +93,18 @@ if %errorlevel% neq 0 (
 )
 
 rem
-rem Find the MSYS2 package prefix from the compiler's target: i686 for a 32 bit
-rem toolchain, x86_64 otherwise. A UCRT64 shell's packages are
-rem mingw-w64-ucrt-x86_64-*, and the printed names want that prefix instead.
+rem Find the MSYS2 package prefix. The compiler's target gives i686 for a 32
+rem bit toolchain, x86_64 otherwise. The 64 bit environments share that target
+rem and differ in where they are installed, so the directory the compiler is
+rem in tells them apart: ucrt64 and clang64 carry packages of their own names.
 rem
 set prefix=mingw-w64-x86_64
 for /f "delims=" %%m in ('gcc -dumpmachine') do set machine=%%m
 echo %machine% | findstr /b /c:"i686" >nul && set prefix=mingw-w64-i686
+set gccpath=
+for /f "delims=" %%p in ('where gcc') do if not defined gccpath set gccpath=%%p
+if /i not "!gccpath:\ucrt64\=!" == "!gccpath!" set prefix=mingw-w64-ucrt-x86_64
+if /i not "!gccpath:\clang64\=!" == "!gccpath!" set prefix=mingw-w64-clang-x86_64
 
 rem
 rem The libraries the build needs: a header each, and the package it comes in.
@@ -139,7 +154,8 @@ if not "%missingreq%" == "" if "%check%" == "1" (
 
 )
 
-echo Configure completed!
+rem the carets keep the mark from delayed expansion, which would take it
+echo Configure completed^^!
 exit /b 0
 
 rem
