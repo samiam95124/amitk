@@ -3936,7 +3936,7 @@ static void iscrollg(winptr win, ami_long x, ami_long y)
           /* fill vacated y */
           if (y) if (!FillRect(win->screens[win->curupd-1]->bdc, &fry, hb)) winerr();
           b = DeleteObject(hb); /* free the brush */
-          if (!b) winerr; /* process windows error */
+          if (!b) winerr(); /* process windows error */
 
        } else { /* scroll on screen */
 
@@ -3948,7 +3948,7 @@ static void iscrollg(winptr win, ami_long x, ami_long y)
           /* fill vacated y */
           if (y) if (!FillRect(win->devcon, &fry, hb)) winerr();
           b = DeleteObject(hb); /* free the brush */
-          if (!b) winerr; /* process windows error */
+          if (!b) winerr(); /* process windows error */
 
        }
 
