@@ -212,6 +212,13 @@ static int getsys(void)
 
 }
 
+/* The handler is set up by a constructor, but a Mach-O link runs the
+   constructors of different objects in the order the objects were linked,
+   not by their priorities, so a caller's constructor (terminal's) can come
+   first. Each entry therefore sets the handler up if that is still to do. */
+static int sysinit = 0;
+static void init_system_event(void);
+
 /** *****************************************************************************
 
 Add file id to system event handler
@@ -228,6 +235,7 @@ int system_event_addseinp(int fid)
     int sid; /* system logical event id */
     pid_t pid;
 
+    if (!sysinit) init_system_event(); /* see sysinit */
     pthread_mutex_lock(&evtlock); /* take the event lock */
     sid = getsys(); /* get a new system event id */
     systab[sid-1]->typ = se_inp; /* set type */
@@ -278,6 +286,7 @@ void system_event_deaseinp(int sid)
     int           ci; /* change list index */
     int           si; /* system table index */
 
+    if (!sysinit) init_system_event(); /* see sysinit */
     pthread_mutex_lock(&evtlock); /* take the event lock */
     if (sid <= 0 || !systab[sid-1] || systab[sid-1]->typ != se_inp) {
 
@@ -327,6 +336,7 @@ int system_event_addsesig(int sig)
     int   sid; /* system logical event id */
     pid_t pid;
 
+    if (!sysinit) init_system_event(); /* see sysinit */
     pthread_mutex_lock(&evtlock); /* take the event lock */
     sid = getsys(); /* get a new system event id */
     systab[sid-1]->typ = se_sig; /* set type */
@@ -367,6 +377,7 @@ returned.
 int system_event_addsetim(int sid, ami_long t, ami_long r)
 {
     struct kevent ke; /* the timer's registration */
+    if (!sysinit) init_system_event(); /* see sysinit */
     pthread_mutex_lock(&evtlock); /* take the event lock */
     if (!sid) { /* no previous system id */
         sid = getsys(); /* get a new system event id */
@@ -401,6 +412,7 @@ in reserve.
 void system_event_deasetim(int sid)
 {
     struct kevent ke; /* the timer's deletion */
+    if (!sysinit) init_system_event(); /* see sysinit */
     pthread_mutex_lock(&evtlock); /* take the event lock */
     if (sid > 0 && systab[sid-1] && systab[sid-1]->typ == se_tim) {
         /* gone from the kqueue now; a one-shot that has fired is gone
@@ -432,6 +444,7 @@ void system_event_getsevt(sevptr ev)
     uint64_t      exp;            /* timer expiration time */
 
 
+    if (!sysinit) init_system_event(); /* see sysinit */
     pthread_mutex_lock(&evtlock); /* take the event lock */
     ev->typ = se_none; /* set no event occurred */
     do { /* find an active event */
@@ -528,6 +541,9 @@ static void init_system_event()
 {
 
     int si; /* index for system event array */
+
+    if (sysinit) return; /* set up already, by the first call (see sysinit) */
+    sysinit = 1;
 
     /* initialize the events lock */
     pthread_mutex_init(&evtlock, NULL);

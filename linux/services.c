@@ -73,6 +73,7 @@
 #ifdef __MACH__ /* Mac OS X */
 #include <mach-o/dyld.h>
 #include <xlocale.h> /* nl_langinfo_l: glibc has it in langinfo.h */
+#include <CoreFoundation/CoreFoundation.h> /* the clock setting of the system */
 #endif
 
 #include <sys/socket.h>
@@ -3614,6 +3615,57 @@ static ami_long locorder(const char* f, const char* fa, const char* fb,
 
 }
 
+#ifdef __MACH__
+/* Find if the Mac shows a 24 hour clock. The locale data of the Mac's C
+   library gives a 24 hour time format for every locale, the USA included, so
+   the clock is taken from the system's own locale, which also carries the
+   user's choice in the system settings. That only speaks for the locale the
+   system is set to: if the environment names another, the answer of the C
+   library stands, which is passed in. */
+static int mac24hour(const char* name, int libc24)
+
+{
+
+    CFLocaleRef lc;
+    CFStringRef fmt;
+    char        id[64];
+    int         r;
+    size_t      l;
+
+    r = libc24;
+    lc = CFLocaleCopyCurrent();
+    if (lc) {
+
+        /* the environment's name is that of the system, with a codeset */
+        if (CFStringGetCString(CFLocaleGetIdentifier(lc), id, sizeof id,
+                               kCFStringEncodingUTF8)) {
+
+            l = strlen(id);
+            if (l && !strncmp(name, id, l) && (!name[l] || name[l] == '.')) {
+
+                /* the hour as the locale would show it: with a day period,
+                   it is a 12 hour clock */
+                fmt = CFDateFormatterCreateDateFormatFromTemplate(NULL,
+                          CFSTR("j"), 0, lc);
+                if (fmt) {
+
+                    r = CFStringFind(fmt, CFSTR("a"), 0).location == kCFNotFound;
+                    CFRelease(fmt);
+
+                }
+
+            }
+
+        }
+        CFRelease(lc);
+
+    }
+
+    return (r);
+
+}
+#endif
+
 static void initlocale(void)
 
 {
@@ -3656,6 +3708,9 @@ static void initlocale(void)
             /* a 12 hour clock shows the hour as %I or %l, with %p or %P */
             loc24hour = !(strstr(fmt, "%I") || strstr(fmt, "%l") ||
                           strstr(fmt, "%p") || strstr(fmt, "%P"));
+#ifdef __MACH__
+            loc24hour = mac24hour(locname("LC_TIME"), loc24hour);
+#endif
             freelocale(lc);
 
         }
