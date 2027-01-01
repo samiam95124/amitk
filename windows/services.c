@@ -683,7 +683,7 @@ void ami_dates(
         if (LEAPYEAR(y)) yd = 366; /* set leap year days */
         else  yd = 365;
         /* set normal year days */
-        if (t/DAYSEC > yd) {  /* remove another year */
+        if (t/DAYSEC >= yd) {  /* remove another year */
 
             if (y >= 2000) y++; else y--; /* find next year */
             t -= yd * DAYSEC; /* remove that many seconds */
